@@ -15,10 +15,18 @@ def main():
     p.add_argument("--width",type=int,default=1600);p.add_argument("--height",type=int,default=900)
     p.add_argument("--verify-only",action="store_true")
     p.add_argument("--smoke",action="store_true",help="Build in temp without rendering or modifying canonical outputs")
+    p.add_argument("--dragon-preview",action="store_true",help="Build the R2 dragon stair sandbox into work/dragon_preview (never touches canonical output)")
+    p.add_argument("--no-render",action="store_true",help="With --dragon-preview: skip the three close-up renders")
     a=p.parse_args()
     if a.width<320 or a.height<240: p.error("Resolution too small")
     if not Path(a.blender).is_file() and not shutil.which(a.blender):p.error("Blender not found")
     if a.verify_only:verify(a.blender,DEST);return
+    if a.dragon_preview:
+        out=ROOT/"work"/"dragon_preview";out.mkdir(parents=True,exist_ok=True)
+        payload=out/"payload.json"
+        payload.write_text(json.dumps({"out_dir":str(out),"width":a.width if a.width!=1600 else 1280,"height":a.height if a.height!=900 else 720,"render":not a.no_render}),encoding="utf8")
+        invoke(a.blender,"--factory-startup","--python-exit-code","1","--python",ROOT/"blender"/"dragon_preview.py","--",payload)
+        print(payload.with_suffix(".result.json").read_text(encoding="utf8"));return
     work=ROOT/"work";work.mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory(dir=work) as td:
         stage=Path(td)/"scene";stage.mkdir()

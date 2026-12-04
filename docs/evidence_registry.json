@@ -235,5 +235,11 @@
         "Hồ sơ Bảo vật quốc gia chưa đọc trực tiếp"
       ]
     }
-  ]
+  ],
+  "image_references": {
+    "note": "Danh sách ảnh ở docs/reference_links.md (R-01..R-17); chưa tải/chưa xem; giấy phép theo siêu dữ liệu Commons 2026-12-05; chỉ dùng làm tham chiếu thị giác.",
+    "source": "https://commons.wikimedia.org/wiki/Category:The_set_of_steps_of_Kinh_Thien_Palace",
+    "items": 17,
+    "status": "awaiting_user_selection"
+  }
 }

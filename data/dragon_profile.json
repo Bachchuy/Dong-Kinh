@@ -1,0 +1,72 @@
+{
+  "schema_version": 1,
+  "subject": "Thanh bac rong dien Kinh Thien (Le so 1465-1467), mat truoc",
+  "units": "m",
+  "axes": "X ngang (qua be day thanh bac, +X la mat huong ve loi giua), Y doc theo thang di len, Z cao; goc tai chan thanh bac, tam be day",
+  "evidence": {
+    "A": "so do hoac dac diem tu tu lieu truc tiep (VASS, S10)",
+    "B": "suy luan co can cu",
+    "C": "gia dinh my thuat/uoc luong, can doi chieu anh"
+  },
+  "sources": ["S10", "S09", "S02"],
+  "stair": {
+    "total_width": {"v": 13.6, "ev": "A"},
+    "center_lane_clear": {"v": 4.3, "ev": "A"},
+    "center_between_dragon_rail_centers": {"v": 4.8, "ev": "A"},
+    "side_lane_clear": {"v": 3.85, "ev": "A"},
+    "steps": {"v": 11, "ev": "A"},
+    "platform_height": {"v": 2.7, "ev": "A"},
+    "run_total": {"v": 5.08, "ev": "A"}
+  },
+  "dragon_rail": {
+    "base_length": {"v": 5.08, "ev": "A"},
+    "thickness": {"v": 0.44, "ev": "A"},
+    "height_vass": {"v": 2.7, "ev": "A", "note": "VASS: thanh bac cao 2,7 m. CHUA XAC DINH thanh bac cao 2,7 m tinh tu dau? Mo hinh khong dung truc tiep so nay; xem band_above_steps"},
+    "band_above_steps": {"v": 0.95, "ev": "C", "note": "chieu cao mat thanh bac phia tren mep bac, uoc luong de rong dai 5,2 m nam tron tren mat thanh bac; CAN doi chieu anh"},
+    "dragon_length": {"v": 5.2, "ev": "A", "note": "dai doc theo thanh bac"},
+    "bends": {"v": 7, "ev": "A", "note": "uon 7 khuc hinh sin"},
+    "bend_amplitude_start": {"v": 0.16, "ev": "C"},
+    "bend_amplitude_end": {"v": 0.07, "ev": "C"},
+    "margin_below_top_edge": {"v": 0.0, "ev": "C"},
+    "body_radius_table": {
+      "ev": "C",
+      "note": "than tron map, khong vay; (t, ban kinh)",
+      "v": [[0.0, 0.095], [0.12, 0.125], [0.30, 0.135], [0.55, 0.115], [0.80, 0.085], [1.0, 0.035]]
+    },
+    "body_flatten_out": {"v": 0.62, "ev": "C", "note": "ti le be day theo truc X so voi ban kinh (relief nua chim)"},
+    "scales": {"v": false, "ev": "A", "note": "than khong co vay theo S10"},
+    "head": {
+      "length": {"v": 0.78, "ev": "C"},
+      "pitch_up_deg": {"v": 24, "ev": "B", "note": "dau ngang cao"},
+      "stations": {
+        "ev": "C",
+        "note": "(a, nua rong, nua cao, lech doc): tran do, mui cao, mat tron",
+        "v": [[-0.32, 0.020, 0.030, 0.00], [-0.20, 0.075, 0.110, 0.01], [-0.06, 0.118, 0.160, 0.032], [0.08, 0.145, 0.195, 0.065], [0.22, 0.165, 0.225, 0.085], [0.34, 0.170, 0.235, 0.090], [0.46, 0.152, 0.195, 0.065], [0.60, 0.132, 0.148, 0.025], [0.78, 0.140, 0.120, 0.00], [0.90, 0.115, 0.085, -0.01], [1.00, 0.045, 0.045, -0.01]]
+      },
+      "eye_radius": {"v": 0.042, "ev": "A", "note": "mat tron"},
+      "pearl_radius": {"v": 0.075, "ev": "A", "note": "mieng ngam ngoc"},
+      "tusks": {"v": 2, "ev": "A", "note": "hai nanh nhon"}
+    },
+    "mane": {"lobes": {"v": 7, "ev": "B"}, "length": {"v": 0.68, "ev": "C"}},
+    "dorsal_fin": {"count": {"v": 38, "ev": "B", "note": "vay lung hinh ngon lua trai deu"}, "height": {"v": 0.095, "ev": "C"}},
+    "legs": {
+      "count": {"v": 4, "ev": "A"},
+      "claws_per_foot": {"v": 5, "ev": "A"},
+      "anchors_t": {"v": [0.04, 0.34, 0.56, 0.78], "ev": "C"},
+      "pose": {"v": ["front_reach_whisker", "mid_brace", "mid_brace", "rear_tucked"], "ev": "A"}
+    },
+    "belly_ribs": {"pitch": {"v": 0.075, "ev": "B"}, "depth": {"v": 0.035, "ev": "C"}},
+    "waves": {"count": {"v": 6, "ev": "A"}},
+    "clouds": {"lobes_per_cloud": {"v": 3, "ev": "A"}}
+  },
+  "long_van_rail": {
+    "base_length": {"v": 4.64, "ev": "A"},
+    "thickness": {"v": 0.36, "ev": "A"},
+    "height_vass": {"v": 2.7, "ev": "A"},
+    "band_above_steps": {"v": 0.85, "ev": "C"},
+    "panels": {"v": 2, "ev": "A", "note": "2 mang cham lon ben ngoai"},
+    "cloud_lobes_large": {"v": 3, "ev": "A"},
+    "cloud_lobes_small": {"v": 1, "ev": "A"}
+  },
+  "budget": {"tris_per_dragon_min": 30000, "tris_per_dragon_max": 150000, "note": "R3 muc tieu 80-150k tris; can duoc do thuc te, khong dap hinh hoc de dat con so"}
+}
