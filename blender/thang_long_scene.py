@@ -17,7 +17,7 @@ s.render.resolution_y=payload.get("height",720)
 s.render.resolution_percentage=100
 s.render.image_settings.file_format="PNG"
 s.render.film_transparent=False
-s.eevee.taa_render_samples=24
+s.eevee.taa_render_samples=64
 s.view_settings.view_transform="AgX"
 s.view_settings.exposure=-.12
 try:s.view_settings.look='AgX - Medium High Contrast'
@@ -229,7 +229,7 @@ sun("Sun",(.65,.40,-.92),3.0,(1,.93,.79),6)
 sun("Sky_fill",(-.4,-.4,-1),.48,(.80,.89,1),28)
 cams={}
 for c in plan["cameras"]:
-    d=bpy.data.cameras.new(c["id"]);d.lens=c["lens"];d.clip_start=.35;d.clip_end=1500
+    d=bpy.data.cameras.new(c["id"]);d.lens=c["lens"];d.clip_start=c.get("clip_start",.35);d.clip_end=1500
     o=bpy.data.objects.new(c["id"],d);zones["Lighting and cameras"].objects.link(o);o.location=c["location"];o.rotation_euler=(Vector(c["target"])-o.location).to_track_quat("-Z","Y").to_euler();cams[c["id"]]=o
 s.camera=cams["overview"]
 s.render.filepath="//overview.png"

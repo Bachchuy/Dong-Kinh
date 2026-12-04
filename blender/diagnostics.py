@@ -136,6 +136,7 @@ def _scan_group(name, recs, near_limit=0.03, coplanar_limit=0.002, n_dot_min=0.9
     area_near = 0.0
     mat_pairs = collections.Counter()
     examples = []
+    examples_by_pair = {}
     min_near_dd = None
 
     # Pre-sort each normal bucket by d so we only scan |d1 - d2| < near_limit
@@ -215,7 +216,14 @@ def _scan_group(name, recs, near_limit=0.03, coplanar_limit=0.002, n_dot_min=0.9
                                     opp_cnt += 1
                                     area_opp += ov_area
                                     kind = "opposite_facing"
-                                mat_pairs[f"{kind}:{mpair}"] += 1
+                                full_key = f"{kind}:{mpair}"
+                                mat_pairs[full_key] += 1
+                                if full_key not in examples_by_pair and len(examples_by_pair) < 30:
+                                    examples_by_pair[full_key] = {
+                                        "kind": kind,
+                                        "center": [round(x, 3) for x in r1["c"]],
+                                        "delta_d_m": round(dd, 6),
+                                    }
                                 if kind == "same_facing" and len(examples) < 20:
                                     examples.append({
                                         "kind": kind,
@@ -227,7 +235,14 @@ def _scan_group(name, recs, near_limit=0.03, coplanar_limit=0.002, n_dot_min=0.9
                                 if raw_dot > 0.0:
                                     near_cnt += 1
                                     area_near += ov_area
-                                    mat_pairs[f"near_coplanar:{mpair}"] += 1
+                                    full_key = f"near_coplanar:{mpair}"
+                                    mat_pairs[full_key] += 1
+                                    if full_key not in examples_by_pair and len(examples_by_pair) < 30:
+                                        examples_by_pair[full_key] = {
+                                            "kind": "near_coplanar",
+                                            "center": [round(x, 3) for x in r1["c"]],
+                                            "delta_d_m": round(dd, 6),
+                                        }
                                     if min_near_dd is None or dd < min_near_dd:
                                         min_near_dd = dd
                                     if len(examples) < 20:
@@ -251,6 +266,7 @@ def _scan_group(name, recs, near_limit=0.03, coplanar_limit=0.002, n_dot_min=0.9
             "note": "Can tren theo tong dien tich giao AABB 2D (co the tinh trung neu nhieu cap chong len nhau)",
         },
         "material_pairs": dict(mat_pairs.most_common(15)),
+        "examples_by_pair": examples_by_pair,
         "examples": examples,
     }
 

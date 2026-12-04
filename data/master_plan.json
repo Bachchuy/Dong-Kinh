@@ -1703,7 +1703,8 @@
         0,
         0
       ],
-      "lens": 42
+      "lens": 42,
+      "clip_start": 5.0
     },
     {
       "id": "imperial_axis",
@@ -1717,7 +1718,8 @@
         -25,
         6
       ],
-      "lens": 33
+      "lens": 33,
+      "clip_start": 1.0
     },
     {
       "id": "ground_view",
@@ -1734,5 +1736,5 @@
       "lens": 34
     }
   ],
-  "revision": "P3-P4 refinement: three stair flights, five-door gate pavilion, annexes, full-span bridges"
+  "revision": "R4-B: overview/axis clip_start, coplanar trims, TAA 64"
 }

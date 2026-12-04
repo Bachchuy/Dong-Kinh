@@ -107,7 +107,7 @@ class PalaceBuilder:
                     for i in range(12):
                         hh=b*(i+1)/12; yy=-d/2-(12-i)*.48
                         g.box("stone",cx,yy,0,ww,.51,hh)
-                        g.box("stone_trim",cx,yy-.025,hh-.075,ww+.05,.50,.075)
+                        g.box("stone_trim",cx,yy-.025,hh-.065,ww+.05,.50,.075)
                 for xx in (-w*.25,-w*.083,w*.083,w*.25):
                     # Sculptural rail approximates the dragon silhouette, not a scan.
                     pts=[(xx,-d/2-6.0,.52),(xx,-d/2-5.1,.70),(xx,-d/2-4.1,1.20),(xx,-d/2-3.1,1.82),(xx,-d/2-1.7,2.62),(xx,-d/2,b+.55)]
@@ -173,7 +173,7 @@ class PalaceBuilder:
                     g.box("timber",x,y,zz,r*(3.6+j*.9),r*.85,.16)
                     g.box("lacquer",x,y,zz+.04,r*.90,r*(3.5+j*.9),.17)
                     for sign in (-1,1):
-                        g.box("gold_rib",x+sign*r*(1.25+j*.35),y,zz+.13,r*.67,r*.85,.12)
+                        g.box("gold_rib",x+sign*r*(1.25+j*.35),y,zz+.13,r*.67,r*.95,.12)
                 g.cylinder("stone_trim",x,y,b+.17,r*1.22,.07,n=16)
             for y in (ys[0],ys[-1]):
                 g.box("timber",0,y,b+h-.56,w*.91,r*1.8,.13)
@@ -200,7 +200,7 @@ class PalaceBuilder:
                         for j in range(5):
                             g.box("lacquer",x-ww*.36+j*ww*.18,y+sy*.19,b+h*.56,.07,.06,h*.17)
                         for j in range(3):
-                            g.box("gold_rib",x,y+sy*.20,b+h*(.56+j*.065),ww*.79,.07,.045)
+                            g.box("gold_rib",x,y+sy*.20,b+h*(.56+j*.065)+.015,ww*.79,.07,.045)
                         g.box("lacquer",x,y+sy*.19,b+h*.41,ww*.86,.09,.13)
             if royal:
                 for sx in (-1,1):
@@ -231,7 +231,8 @@ class GateBuilder:
             for j in range(20):
                 a=j*math.pi/20;b=(j+1)*math.pi/20
                 p=(c+r*math.cos(a),spring+r*math.sin(a));q=(c+r*math.cos(b),spring+r*math.sin(b))
-                for k,shape,depth in [("stone",[p,q,(q[0],h),(p[0],h)],d),("stone_trim",[p,q,(c+(r+.23)*math.cos(b),spring+(r+.23)*math.sin(b)),(c+(r+.23)*math.cos(a),spring+(r+.23)*math.sin(a))],d+.18)]:
+                p2=(c+(r-.015)*math.cos(a),spring+(r-.015)*math.sin(a));q2=(c+(r-.015)*math.cos(b),spring+(r-.015)*math.sin(b))
+                for k,shape,depth in [("stone",[p,q,(q[0],h),(p[0],h)],d),("stone_trim",[p2,q2,(c+(r+.23)*math.cos(b),spring+(r+.23)*math.sin(b)),(c+(r+.23)*math.cos(a),spring+(r+.23)*math.sin(a))],d+.18)]:
                     v=[(x,y,z) for y in (-depth/2,depth/2) for x,z in shape]
                     g.poly(k,v,[(3,2,1,0),(4,5,6,7),(0,1,5,4),(1,2,6,5),(2,3,7,6),(3,0,4,7)])
             cursor=right

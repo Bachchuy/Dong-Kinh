@@ -73,4 +73,39 @@ Thứ tự ưu tiên đề xuất:
 4. **Kiểm tra viewport thực tế:** Bạn mở `thang_long_imperial_citadel.blend` trên máy, tắt overlay, chụp màn hình ở chế độ Solid và Material để xác nhận phần "viewport tối" và "vệt trên viewport" trước khi chỉnh shading/đèn.
 
 > [!IMPORTANT]
-> Mọi thay đổi ở giai đoạn B đều làm thay đổi hình học hoặc camera trong scene chính (và cần rebuild + promote lại `output/final/`). Tôi **chưa thực hiện** và đang chờ bạn chọn hạng mục muốn sửa.
+> Mọi thay đổi ở giai đoạn B đều làm thay đổi hình học hoặc camera trong scene chính (và cần rebuild + promote lại `output/final/`).
+
+## 4. Giai đoạn B (2026-12-05 — đã triển khai và promote canonical)
+
+Các sửa đổi tối thiểu đã áp dụng và kiểm chứng qua `python build.py --width 1600 --height 900` (thời gian build + render 3 ảnh + verify + promote: **26,1 s**; bản sao lưu baseline trước sửa lưu tại `work/baseline_backup_20261205/`):
+
+### Các dòng mã đã sửa
+- `blender/imperial_architecture.py`:
+  - Dòng 110 (nẹp bậc thềm Kính Thiên): đổi `z` từ `hh-.075` sang `hh-.065` (mặt trên nẹp cao hơn mặt bậc 1 cm).
+  - Dòng 176 (đấu củng `gold_rib` Kính Thiên): đổi độ sâu từ `r*.85` sang `r*.95`.
+  - Dòng 203 (nan dọc/ngang cửa Kính Thiên, cặp `gold_rib | lacquer`): nâng `z` từ `b+h*(.56+j*.065)` lên `b+h*(.56+j*.065)+.015` (+1,5 cm).
+  - Dòng 234–235 (`GateBuilder`): tách bán kính trong của vành `stone_trim` thành `r-.015` (`p2, q2`), giữ nguyên khối `stone` ở bán kính `r`.
+- `blender/thang_long_scene.py`: dòng 20 tăng `taa_render_samples` từ `24` lên `64`; dòng 232 dùng `c.get("clip_start", .35)`.
+- `data/master_plan.json`: thêm `"clip_start": 5.0` cho `overview`, `"clip_start": 1.0` cho `imperial_axis` (`ground_view` giữ `0,35`), cập nhật `revision` thành `"R4-B: overview/axis clip_start, coplanar trims, TAA 64"`.
+
+### Bảng so sánh trước / sau
+
+| Chỉ số | Trước (Baseline) | Sau (R4-B) | Ghi chú |
+|---|---|---|---|
+| Tổng `same_facing` toàn scene | `738` | **`253`** | Giảm 485 cặp (~65,7%) |
+| `Prototype_kinh_thien` (`same_facing`) | `418` | **`68`** | Hết hoàn toàn `stone\|stone_trim`, `gold_rib\|timber`, `gold_rib\|lacquer` |
+| `Prototype_doan_mon` (`same_facing`) | `87` | **`28`** | Hết mặt trong vòm `stone\|stone_trim` |
+| `Prototype_south_city_gate` (`same_facing`) | `43` | **`4`** | — |
+| `inner_gate` / `north_city_gate` / `west_precinct_gate` | `13` / `12` / `12` | **`0` / `0` / `0`** | Sạch hoàn toàn |
+| `world` (`same_facing`) | `153` | `153` | Đáy hộp ở `z = 0` bị che khuất, giữ nguyên |
+| `overview` `clip_start` / tỉ lệ clip | `0,35 m` / `4.285,71:1` | **`5,0 m` / `300,0:1`** | `imperial_axis`: `1,0 m` / `1.500:1` |
+| `depth_resolution` ước lượng (`overview`, tại Kính Thiên) | `0,1110 m` | **`0,007768 m`** | Cải thiện ~14,3× |
+| `depth_resolution` ước lượng (`overview`, biên xa nhất) | `0,2810 m` | **`0,019668 m`** | Cải thiện ~14,3× |
+| `taa_render_samples` (build canonical) | `24` | **`64`** | Kiểm tra ảnh `overview.png` mới: mái sạch, không còn moiré |
+| `degenerate_faces` | `0` | **`0`** | Không hồi quy |
+
+### Còn lại sau giai đoạn B
+- **LOD mái hình học & UV/mip texture:** giải quyết căn bản cho camera xa/game export được chuyển sang **R3** (hiện tại render đã khử moiré nhờ TAA 64).
+- **Viewport tối & vệt trên viewport:** vẫn chưa tái hiện được trong môi trường headless (`-b`); cần ảnh chụp viewport thật (tắt overlay, chế độ Solid/Material) từ người dùng.
+- **Mặt đáy bị che khuất & `near_coplanar` mạch tường:** mặt đáy ở `z = 0` (nhóm `world`) và đáy lan can trên đỉnh Đoan Môn không nhìn thấy; `near_coplanar` của mạch gạch tường (`WallBuilder`) và đường/sân giữ nguyên theo thiết kế hiện tại.
+

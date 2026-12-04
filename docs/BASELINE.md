@@ -17,3 +17,10 @@ Phần trên là bản ghi gốc, giữ nguyên làm tài liệu lưu trữ (kh�
 - Mesh chưa có UV (0/220); vật liệu procedural theo tọa độ Object, không có ảnh. Cần UV trước khi bake (R3).
 - Kiểm tra AABB chỉ hợp lệ với rotation 0/90 (plan hiện có 57 công trình 0 độ, 22 công trình 90 độ) và dùng hệ số 1,07/1,10 xấp xỉ mái, không phải hình học mái thật.
 - Phân loại chứng cứ theo công trình: 72 loại C, 3 loại B, 0 loại A (công trình) / 7 C + 1 B (cổng) / 2 B + 2 C (hành lang). Registry nguồn: docs/evidence_registry.json.
+
+## R4-B (2026-12-05)
+- Bản sao lưu baseline trước R4-B nằm tại: `work/baseline_backup_20261205/` (6 tệp canonical).
+- Thay đổi: giảm chồng phẳng nhìn thấy được ở nẹp bậc Kính Thiên, đấu củng, cửa Kính Thiên và vành vòm `GateBuilder`; đặt `clip_start` riêng cho `overview` (`5,0 m`) và `imperial_axis` (`1,0 m`); tăng `taa_render_samples` lên `64`.
+- Kết quả build mới (`python build.py --width 1600 --height 900`, `26,1 s`, exit 0): `75` buildings, `4` corridors, `8` gates, `33` unique_prototypes, `298` instances, `508.060` source mesh_faces, `3` renders (`overview`, `imperial_axis`, `ground_view`).
+- Kiểm định (`python build.py --verify-only`): đạt (`79` building/gallery footprints không chồng chéo, `58` ray checks góc tường và 5 vòm Đoan Môn đạt, `90` courtier instances, `0` degenerate faces).
+- Chẩn đoán (`python build.py --diagnose`): `same_facing` giảm từ `738` xuống `253`; `depth_resolution` ước lượng ở `overview` tại Kính Thiên giảm từ `0,1110 m` xuống `0,007768 m`. Chi tiết xem `docs/ARTIFACT_LOG.md`.
