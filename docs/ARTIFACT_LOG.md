@@ -1,0 +1,76 @@
+# Nhật ký chẩn đoán lỗi & hiện tượng (ROADMAP R4)
+
+Ngày đo: 2026-12-05. Công cụ: [diagnostics.py](file:///d:/code/DongKinh1490/blender/diagnostics.py) + [diag_math.py](file:///d:/code/DongKinh1490/blender/diag_math.py), chạy bằng `python build.py --diagnose` trên Blender 5.3.0 (`BLENDER_EEVEE`, không sửa hình học hay file canonical). Báo cáo đầy đủ nằm tại `work/diagnostics/report.json`.
+
+## 1. Bảng tổng hợp các triệu chứng (ROADMAP §Baseline)
+
+| Triệu chứng | Trạng thái | Bằng chứng & Số đo | Giả thuyết nguyên nhân | Đề xuất sửa (CHƯA áp dụng) |
+|---|---|---|---|---|
+| **Mái nhìn xa nhiễu** | **Đã tái hiện & đo** | `work/diagnostics/crop_1920_1.png` (`hf_energy = 0,228829`) vs `crop_1920_64.png` (`hf_energy = 0,046746`); ở `overview` **75/75 công trình** có bước sống ngói `< 2 px` ở 1600×900 (`kinh_thien = 0,883 px`) và **71/75** ở 1920×1080. | **Moiré / aliasing hình học dưới mức pixel** do hàng sống ngói dày (`0,38 m` ở Kính Thiên, `0,55 m` ở công trình khác) vi phạm giới hạn Nyquist. Vệt sóng biến mất hoàn toàn khi tăng `taa_render_samples` từ `1` lên `64`. | Thêm LOD mái cho góc xa: giữ hình học thật ở cự ly gần, chuyển sang mái phẳng + normal/roughness map đã lọc mip cho `overview`/cự ly xa (cần thêm UV). |
+| **Vệt trên viewport** | **Chưa tái hiện** (đã đo nguy cơ hình học) | Không tái hiện được ở chế độ headless (`-b` không có viewport OpenGL). Tuy nhiên đã đo được **738 cặp `same_facing`** và **11.698 cặp `near_coplanar`** (`min Δd = 0,002567 m`), trong khi `depth_resolution` ước lượng (chuẩn 24-bit) ở `overview` là `0,111 m` tại Kính Thiên và `0,281 m` ở biên xa (`clip_start = 0,35 m`, `clip_end = 1500 m`, tỉ lệ `4285,71:1`). | Có thể do z-fighting giữa các cặp đồng phẳng (`same_facing` ở Kính Thiên `418` cặp, `world` `153`, Đoan Môn `87`) hoặc khoảng tách lớp Z (`3–25 mm`) nhỏ hơn bước lượng tử depth ở cự ly xa; cũng có thể do shadow bias hoặc overlay. | 1) Tăng `clip_start` cho `overview` (ví dụ `5–10 m`) để giảm tỉ lệ clip; 2) Loại bỏ các cặp `same_facing` và thay các lớp sân/đường offset Z nhỏ bằng mặt phẳng phân vùng; 3) Bạn chụp ảnh viewport (tắt overlay) ở chế độ Solid và Material để đối chứng. |
+| **Viewport tối** | **Chưa tái hiện** | Không tái hiện được ở chế độ headless (`-b` không mở giao diện Viewport 3D). | Thiết lập studio lighting / cavity / color management trong viewport hoặc hướng nhìn ngược sáng. | Đề nghị bạn chụp screenshot viewport ở chế độ Solid và Material (tắt overlay) để kiểm tra trước khi chỉnh đèn hoặc shading viewport. |
+| **Đồ đồng có phần rời bất hợp lý** | **Chưa đo** (ngoài phạm vi R4) | Chưa kiểm tra trong đợt chẩn đoán R4 (chỉ chạy đo coplanar chung trên `Ceremonial_*`). | Thuộc hạng mục hình khối chi tiết kiến trúc/nghi trượng (ROADMAP R5). | Xử lý riêng ở pha **R5** (nối chân/đế, tạo lòng lư hương, kiểm tra va chạm). |
+| **Sân và ngoại thành thiếu chi tiết** | **Chưa đo** (ngoài phạm vi R4) | Chưa kiểm tra trong đợt R4. | Bố cục mặt đất, cây cối và khu dân cư đơn giản ở baseline (ROADMAP R6). | Xử lý ở pha **R6** (cảnh quan Bắc Bộ, instancing theo seed). |
+| **Thềm rồng giống ống gắn hạt** | **Tạm hoãn** | Theo yêu cầu của người dùng ngày 2026-12-05 (sandbox R2 giữ tại commit `6997003`, chưa tích hợp P5). | — | Tiếp tục R2/R3 khi bạn quyết định quay lại phần rồng. |
+
+## 2. Số liệu đo chi tiết (`work/diagnostics/report.json`)
+
+### a) Camera & độ phân giải depth ước lượng (mô hình Z-buffer chuẩn 24-bit)
+
+| Camera | Clip (m) | Tỉ lệ clip | Khoảng cách tới Kính Thiên (m) | `depth_resolution` tại Kính Thiên (m) | Khoảng cách biên xa nhất (m) | `depth_resolution` tại biên xa (m) |
+|---|---|---|---|---|---|---|
+| `overview` | `0,35` – `1500` | `4285,71` | `807,235` | **0,1110** | `1284,465` | **0,2810** |
+| `imperial_axis` | `0,35` – `1500` | `4285,71` | `218,403` | `0,0081` | `711,536` | `0,0862` |
+| `ground_view` | `0,35` – `1500` | `4285,71` | `84,061` | `0,0012` | `606,356` | `0,0626` |
+
+> [!NOTE]
+> `depth_resolution` là ước lượng lý thuyết cho perspective depth buffer 24-bit chuẩn (`d² / (near · 2²⁴)`); độ chính xác thực tế phụ thuộc định dạng depth của GPU/EEVEE trong Blender 5.3.
+
+### b) Bề mặt đồng phẳng & cận đồng phẳng (34 nhóm quét trong `83,831 s`)
+
+- Tổng toàn scene: **`same_facing = 738`** cặp, **`opposite_facing = 2.153`** cặp, **`near_coplanar = 11.698`** cặp (`0,002 ≤ |Δd| < 0,03 m`).
+- `min_near_coplanar_delta_d_m` nhỏ nhất toàn scene: **`0,002567 m`** (tại `Prototype_Tree_010`), **`0,003118 m`** (ở nhóm `world`), và **`0,005 m`** ở các prototype kiến trúc. Giá trị này nhỏ hơn `depth_resolution` ước lượng ở `overview` (`0,111 m`) khoảng **22–43 lần**.
+- Các nhóm có `same_facing > 0` (nguy cơ z-fighting trực tiếp):
+
+| Nhóm | Faces | `same_facing` | `opposite_facing` | `near_coplanar` | Cận trên diện tích chồng `same_facing` (m²) | Cặp vật liệu chính (`same_facing`) |
+|---|---|---|---|---|---|---|
+| `Prototype_kinh_thien` | 136.486 | **418** | 321 | 872 | 159,681 | `gold_rib \| timber` (224), `gold_rib \| lacquer` (90), `stone_trim \| stone_trim` (48), `stone \| stone_trim` (36) |
+| `world` | 118.540 | **153** | 626 | 9.441 | 33,393 | `stone \| stone` (130), cùng với `9.441` cặp `near_coplanar` (`stone \| stone` 8.027, `stone \| stone_trim` 1.328) |
+| `Prototype_doan_mon` | 20.956 | **87** | 358 | 17 | 214,545 | `stone \| stone_trim` (67), `stone_trim \| stone_trim` (20) |
+| `Prototype_south_city_gate` | 10.936 | **43** | 196 | 10 | 105,585 | `stone \| stone_trim` (43) |
+| `Prototype_inner_gate` | 4.347 | **13** | 74 | 9 | 24,479 | `stone \| stone_trim` (13) |
+| `Prototype_north_city_gate` | 4.449 | **12** | 68 | 4 | 26,362 | `stone \| stone_trim` (12) |
+| `Prototype_west_precinct_gate` | 3.735 | **12** | 74 | 19 | 18,830 | `stone \| stone_trim` (12) |
+
+*(Ghi chú: diện tích chồng tính bằng tổng diện tích giao AABB 2D nên là cận trên, có thể đếm lặp khi nhiều cặp giao nhau.)*
+
+### c) Tần số bước sống ngói (`roof_frequency`)
+
+| Camera | Số công trình `< 2 px` (1600×900) | `min_px` (1600×900) | `kinh_thien` (1600×900) | Số công trình `< 2 px` (1920×1080) | `kinh_thien` (1920×1080) |
+|---|---|---|---|---|---|
+| `overview` | **75 / 75** | `0,883 px` (`kinh_thien`) | `0,883 px` | **71 / 75** | `1,059 px` |
+| `imperial_axis` | **2 / 75** | `1,987 px` (`east_north_2`) | `2,571 px` | **0 / 75** | `3,085 px` |
+| `ground_view` | **0 / 75** | `2,930 px` (`east_north_2`) | `6,793 px` | **0 / 75** | `8,151 px` |
+
+### d) Mặt suy biến (`degenerate_faces`)
+- Đo được: **`0`** mặt có diện tích `< 10⁻¹⁰ m²`. Kiểm chứng lại 6 mặt suy biến cũ không tái xuất hiện.
+
+### e) Crop render quanh mái Kính Thiên từ `overview` (`border = [0.4482, 0.4517, 0.5713, 0.6278]`)
+
+| Tệp | Kích thước crop | `taa_render_samples` | `hf_energy` (trung bình \|Laplacian\|) | Thời gian (s) | Quan sát |
+|---|---|---|---|---|---|
+| `crop_1280_1.png` | 158×126 | 1 | `0,251002` | 5,418 | Sọc moiré đồng tâm rất rõ trên toàn bộ mái |
+| `crop_1280_64.png` | 158×126 | 64 | `0,054375` | 0,750 | Vân sóng biến mất, mái mịn |
+| `crop_1920_1.png` | 236×190 | 1 | `0,228829` | 0,336 | Sọc moiré rõ nét trên tất cả các mái |
+| `crop_1920_64.png` | 236×190 | 64 | `0,046746` | 0,723 | Vân sóng biến mất hoàn toàn (`hf_energy` giảm ~4,9×) |
+
+## 3. Đề xuất cho giai đoạn B (sửa lỗi — chờ bạn duyệt)
+
+Thứ tự ưu tiên đề xuất:
+1. **Giảm moiré mái xa (ưu tiên 1):** Không rải hình học sống ngói `0,38–0,55 m` cho góc nhìn xa/overview; dùng biến thể LOD mái hoặc shader/texture có mipmapping & normal map cho cự ly xa, giữ hình học thật cho cận cảnh.
+2. **Xử lý `same_facing` & mặt đất phân vùng (ưu tiên 2):** Dọn `738` cặp `same_facing` (đặc biệt `418` cặp ở Kính Thiên và các bề mặt `stone | stone_trim` ở Đoan Môn/cổng thành, `153` cặp ở `world`), đồng thời thay các lớp đường/sân chồng offset Z nhỏ bằng lưới mặt đất phân vùng không chồng lấn.
+3. **Chỉnh `clip_start` riêng cho camera `overview` (ưu tiên 3):** Tăng `clip_start` từ `0,35 m` lên mức an toàn cho toàn cảnh (ví dụ `5–10 m`) để thu hẹp tỉ lệ clip từ `4.285:1` xuống `< 300:1`.
+4. **Kiểm tra viewport thực tế:** Bạn mở `thang_long_imperial_citadel.blend` trên máy, tắt overlay, chụp màn hình ở chế độ Solid và Material để xác nhận phần "viewport tối" và "vệt trên viewport" trước khi chỉnh shading/đèn.
+
+> [!IMPORTANT]
+> Mọi thay đổi ở giai đoạn B đều làm thay đổi hình học hoặc camera trong scene chính (và cần rebuild + promote lại `output/final/`). Tôi **chưa thực hiện** và đang chờ bạn chọn hạng mục muốn sửa.

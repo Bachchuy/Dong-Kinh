@@ -5,6 +5,7 @@ PowerShell:
 ```powershell
 cd D:\code\DongKinh1490
 python build.py --verify-only
+python build.py --diagnose
 python build.py --smoke
 python build.py --width 1600 --height 900
 ```
