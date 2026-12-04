@@ -432,7 +432,8 @@ def dragon_round(rp):
                     dz = r_body * 0.80 + mlen * (0.72 * t - 0.18 * t * t) + 0.04 * math.sin(t * math.pi * 1.6 + p_idx) + 0.025 * u_b
                     dx = xl + 0.018 * math.sin(t * math.pi + p_idx) * (1 if xl >= 0 else -1)
                     bpath.append(Vector((p0.x + dx, p0.y + dy, p0.z + dz)))
-                tube(S, bpath, lambda i, t, a: (0.014, 0.044 * (1 - t * 0.82) + 0.005), n=8, ref=Xo)
+                # per-blade tilt (~±7°) so stacked blades are not coplanar
+                tube(S, bpath, lambda i, t, a: (0.014, 0.044 * (1 - t * 0.82) + 0.005), n=8, ref=Vector((1.0, 0.0, 0.12 * u_b)).normalized())
 
     # --- Dorsal plumes at each crest (hump peaks: s = 1/14, 5/14, 9/14, 13/14) + regular small fins
     bends = val(dr["bends"])

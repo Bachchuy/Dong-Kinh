@@ -21,6 +21,7 @@ s.render.resolution_percentage=100
 s.render.image_settings.file_format="PNG"
 s.render.film_transparent=False
 s.eevee.taa_render_samples=64
+s.eevee.taa_samples=64  # viewport (Material Preview/Rendered) accumulation; render unaffected
 s.view_settings.view_transform="AgX"
 s.view_settings.exposure=-.12
 try:s.view_settings.look='AgX - Medium High Contrast'
