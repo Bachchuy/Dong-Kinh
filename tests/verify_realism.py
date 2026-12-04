@@ -46,4 +46,9 @@ assert all((p/(n+".png")).stat().st_size>10000 for n in ("overview","imperial_ax
 # Count degenerate faces in the original meshes, not evaluated expanded instances.
 deg=sum(f.area<1e-10 for m in bpy.data.meshes for f in m.polygons)
 assert deg==0,deg
+# R5-D: procedural PBR profiles present on key materials (geometry unaffected).
+need=("timber","darkwood","lacquer","stone","stone_trim","gold","gold_rib","green","green_rib","terra","terra_rib","gray","gray_rib","bronze","paving","axis","road","water")
+missing=[n for n in need if not bpy.data.materials[n].get("pbr_profile")]
+assert not missing,missing
+assert bpy.data.materials["bronze"].node_tree.nodes["Principled BSDF"].inputs["Metallic"].default_value>=.8
 print("VERIFIED corner and vault rays:",checks,"courtier instances: 90","degenerate faces:",deg)

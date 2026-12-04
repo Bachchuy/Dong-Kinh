@@ -54,6 +54,65 @@ for k in ("paving","axis","road"):
     c=mats[k].diffuse_color;brick.inputs["Color1"].default_value=c;brick.inputs["Color2"].default_value=tuple(x*.85 for x in c[:3])+(1,)
     brick.inputs["Mortar"].default_value=(.36,.34,.30,1)
     coord=nt.nodes.new("ShaderNodeTexCoord");nt.links.new(coord.outputs["Object"],brick.inputs["Vector"]);nt.links.new(brick.outputs["Color"],bs.inputs["Base Color"])
+# R5-D: procedural PBR-style profiles (no external textures; Object-space coordinates). Solid-view diffuse colours unchanged.
+def _n(nt,t):return nt.nodes.new(t)
+def pbr(name,kind):
+    m=mats[name];nt=m.node_tree;bs=nt.nodes.get("Principled BSDF");L=nt.links.new;c=tuple(m.diffuse_color[:3])
+    def sc(k):return tuple(min(1,x*k) for x in c)
+    def ramp(src,stops):
+        r=_n(nt,"ShaderNodeValToRGB");el=r.color_ramp.elements
+        el[0].position=stops[0][0];el[0].color=(*stops[0][1],1);el[1].position=stops[-1][0];el[1].color=(*stops[-1][1],1)
+        for pos,col in stops[1:-1]:
+            e=el.new(pos);e.color=(*col,1)
+        L(src,r.inputs["Fac"]);return r
+    def noise(scale,vec=None):
+        z=_n(nt,"ShaderNodeTexNoise");z.inputs["Scale"].default_value=scale;z.inputs["Detail"].default_value=4
+        L(vec if vec is not None else coord.outputs["Object"],z.inputs["Vector"]);return z
+    def bump(src,strength,dist):
+        b=_n(nt,"ShaderNodeBump");b.inputs["Strength"].default_value=strength;b.inputs["Distance"].default_value=dist
+        L(src,b.inputs["Height"]);L(b.outputs["Normal"],bs.inputs["Normal"])
+    def coat(v):
+        if "Coat Weight" in bs.inputs:bs.inputs["Coat Weight"].default_value=v
+    coord=_n(nt,"ShaderNodeTexCoord")
+    if kind in ("wood","lacquer"):
+        mp=_n(nt,"ShaderNodeMapping");mp.inputs["Scale"].default_value=(6,6,.35);L(coord.outputs["Object"],mp.inputs["Vector"])
+        wv=_n(nt,"ShaderNodeTexWave");wv.inputs["Scale"].default_value=3;wv.inputs["Distortion"].default_value=7;wv.inputs["Detail"].default_value=3;L(mp.outputs["Vector"],wv.inputs["Vector"])
+        nz=noise(1.5)
+        if kind=="wood":
+            L(ramp(wv.outputs["Fac"],[(.2,sc(.70)),(.8,sc(1.12))]).outputs["Color"],bs.inputs["Base Color"])
+            L(ramp(nz.outputs["Fac"],[(.3,(.6,.6,.6)),(.7,(.8,.8,.8))]).outputs["Color"],bs.inputs["Roughness"])
+            bump(wv.outputs["Fac"],.08,.01)
+        else:
+            L(ramp(nz.outputs["Fac"],[(.3,sc(.80)),(.7,sc(1.06))]).outputs["Color"],bs.inputs["Base Color"])
+            L(ramp(nz.outputs["Fac"],[(.35,(.32,.32,.32)),(.75,(.5,.5,.5))]).outputs["Color"],bs.inputs["Roughness"])
+            bump(wv.outputs["Fac"],.04,.01);coat(.25)
+    elif kind=="stone":
+        vo=_n(nt,"ShaderNodeTexVoronoi");vo.inputs["Scale"].default_value=1.4;L(coord.outputs["Object"],vo.inputs["Vector"])
+        L(ramp(vo.outputs["Distance"],[(.1,sc(.86)),(.9,sc(1.08))]).outputs["Color"],bs.inputs["Base Color"])
+        nz=noise(8)
+        L(ramp(nz.outputs["Fac"],[(.3,(.72,.72,.72)),(.7,(.92,.92,.92))]).outputs["Color"],bs.inputs["Roughness"])
+        bump(nz.outputs["Fac"],.12,.02)
+    elif kind in ("glaze","tile"):
+        nz=noise(2.5)
+        L(ramp(nz.outputs["Fac"],[(.3,sc(.88)),(.7,sc(1.08))]).outputs["Color"],bs.inputs["Base Color"])
+        if kind=="glaze":bs.inputs["Roughness"].default_value=.28;coat(.3)
+        else:L(ramp(nz.outputs["Fac"],[(.3,(.65,.65,.65)),(.7,(.85,.85,.85))]).outputs["Color"],bs.inputs["Roughness"])
+        bump(noise(30).outputs["Fac"],.02,.005)
+    elif kind=="bronze":
+        bs.inputs["Metallic"].default_value=.85
+        nz=noise(3)
+        L(ramp(nz.outputs["Fac"],[(.25,sc(.70)),(.6,c),(.85,(.22,.30,.24))]).outputs["Color"],bs.inputs["Base Color"])
+        L(ramp(nz.outputs["Fac"],[(.3,(.35,.35,.35)),(.8,(.6,.6,.6))]).outputs["Color"],bs.inputs["Roughness"])
+        bump(nz.outputs["Fac"],.05,.01)
+    elif kind=="pave":
+        br=next(n for n in nt.nodes if n.type=="TEX_BRICK")
+        bump(br.outputs["Fac"],.25,.02)
+        L(ramp(noise(3).outputs["Fac"],[(.3,(.7,.7,.7)),(.7,(.9,.9,.9))]).outputs["Color"],bs.inputs["Roughness"])
+    elif kind=="water":
+        bs.inputs["Roughness"].default_value=.06
+        bump(noise(4).outputs["Fac"],.06,.02)
+    m["pbr_profile"]=kind
+for _name,_kind in {"timber":"wood","darkwood":"wood","lacquer":"lacquer","stone":"stone","stone_trim":"stone","gold":"glaze","gold_rib":"glaze","green":"glaze","green_rib":"glaze","terra":"tile","terra_rib":"tile","gray":"tile","gray_rib":"tile","bronze":"bronze","paving":"pave","axis":"pave","road":"pave","water":"water"}.items():pbr(_name,_kind)
 def collection(name):
     c=bpy.data.collections.new(name);s.collection.children.link(c);return c
 zones={k:collection(k) for k in ("Terrain","Walls","Ceremonial","Inner","Administration","Service","Garden","Urban","Corridors","Gates","Lighting and cameras")}

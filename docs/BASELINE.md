@@ -86,3 +86,17 @@ Phần trên là bản ghi gốc, giữ nguyên làm tài liệu lưu trữ (kh�
   - Bổ sung kiểm tra chiều dài Ngự đạo (`abs(ngu_dao - 136,7) < 0,3`) và bề rộng `6,8 m` trong `tests/verify_scene.py`.
 - Kết quả build & verify (`python build.py --width 1600 --height 900`, `20,7 s`, exit 0): `302` instances, `555.720` source `mesh_faces`, `3` renders; `--verify-only` đạt (`79` footprints, `64` ray checks, `90` courtier, `0` degenerate faces); `13/13` unit tests OK.
 - Chẩn đoán (`python build.py --diagnose --no-crops`, `49,989 s`): `0` degenerate faces; nhóm `world` (`118.280` faces) giảm `same_facing` từ `153` xuống `150`; tổng toàn scene `same_facing = 284`, `opposite_facing = 2.267`, `near_coplanar = 13.166`; `Prototype_doan_mon` và các cổng khác giữ nguyên số faces (`doan_mon = 24.052`). Chi tiết xem `docs/ARTIFACT_LOG.md`.
+
+## R5-D (2026-12-05)
+- Thay đổi: thêm hàm `pbr()` trong `blender/thang_long_scene.py` gắn 8 profile vật liệu procedural (không dùng texture ngoài, tọa độ Object) cho 18 vật liệu:
+  - `wood` (`timber`, `darkwood`): vân Wave và bump;
+  - `lacquer`: biến thiên màu nhẹ, roughness `0,32–0,5`, Coat `0,25`;
+  - `stone` (`stone`, `stone_trim`): Voronoi, roughness theo noise, bump;
+  - `glaze` (`gold`, `green` và các `_rib`): roughness `0,28`, Coat `0,3`;
+  - `tile` (`terra`, `gray` và các `_rib`);
+  - `bronze`: Metallic `0,85`, patina xanh xám nhẹ;
+  - `pave` (`paving`, `axis`, `road`): bump theo mạch gạch;
+  - `water`: roughness `0,06`, bump nhẹ.
+- Màu chế độ Solid (`diffuse_color`) không đổi; vật liệu mới thấy ở Material Preview / Rendered. Mức chứng cứ: loại chất liệu là **B/C**; độ bóng, màu chi tiết và patina là **C**.
+- Kiểm định mở rộng (`tests/verify_realism.py`): kiểm tra `pbr_profile` trên 18 vật liệu và `bronze.Metallic ≥ 0,8`.
+- Kết quả build & verify (`python build.py --width 1600 --height 900`, `25,45 s`, exit 0; render xong tại `overview` `00:18,95`, `imperial_axis` `00:20,80`, `ground_view` `00:22,44`): `302` instances, `555.720` source `mesh_faces` (**không đổi**, không chạy `--diagnose` vì hình học giữ nguyên), `3` renders; `--verify-only` đạt (`79` footprints, `64` ray checks, `90` courtier, `0` degenerate faces, đủ `pbr_profile`); `13/13` unit tests OK.
