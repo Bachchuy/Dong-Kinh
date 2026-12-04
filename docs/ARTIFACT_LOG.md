@@ -151,3 +151,12 @@ Chạy `python build.py --diagnose --no-crops` sau khi áp dụng mặt bằng V
 - `Prototype_kinh_thien`: `124.500` faces (giảm `3.936` faces; tổng scene `543.796` faces cũng giảm đúng `3.936` faces, xác nhận 74 công trình khác giữ nguyên hình học), `same_facing = 72` (tăng 4 so với `68`), `opposite_facing = 284` (giảm từ `309`), `near_coplanar = 1.027`.
 - Tổng toàn scene: `same_facing = 281` (tăng 4 từ `277`), `opposite_facing = 2.159` (giảm từ `2.184`), `near_coplanar = 12.656` (từ `12.624`).
 
+## 9. Sau R5-B2 (2026-12-05)
+
+Chạy `python build.py --diagnose --no-crops` sau khi thêm cong góc mái (`lift = 0,26`), đầu đao, đầu ngói ống, tay đấu 3 tầng vươn ra hiên + xà tàu và nâng chân mái Kính Thiên lên `b + h + 0,78`:
+
+- Tổng thời gian quét coplanar (`36` nhóm): `76,905 s`.
+- `degenerate_faces`: **`0`**.
+- `Prototype_kinh_thien`: `136.052` faces (tăng `11.552` faces; tổng scene `555.348` faces cũng tăng đúng `11.552` faces, 74 công trình khác giữ nguyên), `same_facing = 78` (tăng 6 từ `72`, dưới ngưỡng `120`), `opposite_facing = 368` (từ `284`), `near_coplanar = 1.759` (từ `1.027`).
+- Tổng toàn scene: `same_facing = 287` (từ `281`), `opposite_facing = 2.243` (từ `2.159`), `near_coplanar = 13.388` (từ `12.656`).
+

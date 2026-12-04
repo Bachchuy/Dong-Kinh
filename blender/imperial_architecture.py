@@ -42,10 +42,10 @@ class Geometry:
 class RoofBuilder:
     def __init__(self,g):self.g=g
     def build(self,w,d,z,h,mat,upper=True,detail=1):
-        g=self.g; hx=w/2;hy=d/2;tx=hx*.63;ty=hy*.04 if upper else hy*.55
+        g=self.g; hx=w/2;hy=d/2;tx=hx*.63;ty=hy*.04 if upper else hy*.55; lift=.26 if detail==2 else .12
         def p(side,u,t,dz=0):
             x=hx+(tx-hx)*t;y=hy+(ty-hy)*t
-            zz=z+h*(.28*t+.72*t*t)+h*.12*abs(u)**6*(1-t)**3+dz
+            zz=z+h*(.28*t+.72*t*t)+h*lift*abs(u)**6*(1-t)**3+dz
             return ((u*x,-y,zz),(x,u*y,zz),(-u*x,y,zz),(-x,-u*y,zz))[side]
         for side in range(4):
             N=max(12,min(160,round((w if side%2==0 else d)/(.38 if detail==2 else .55 if detail else 1.1))));M=12 if detail==2 else 8
@@ -80,11 +80,21 @@ class RoofBuilder:
                     g.box("timber",x,y,zz-.22,.18,.18,.18)
             g.tube("timber",[p(side,-1+2*i/N,0,-.07) for i in range(N+1)],.12)
             g.tube(mat+"_rib",[p(side,-1+2*i/N,0,.06) for i in range(N+1)],.085)
+            if detail==2:
+                # Round eave tile ends (dau ngoi ong), B/C.
+                out=((0,-1),(1,0),(0,1),(-1,0))[side]
+                for i in range(1,N):
+                    cx,cy,cz=p(side,-1+2*i/N,0,.03)
+                    g.tube(mat+"_rib",[(cx+out[0]*.02,cy+out[1]*.02,cz),(cx+out[0]*.07,cy+out[1]*.07,cz)],.10,n=10)
             if side in (0,2):
                 for u in (-1,1):
                     g.tube(mat+"_rib",[p(side,u,j/M,.13) for j in range(M+1)],.14)
                     x,y,zz=p(side,u,0,.1)
-                    g.tube(mat+"_rib",[(x*.97,y*.97,zz),(x,y,zz+.05),(x*1.012,y*1.012,zz+.26)],.095)
+                    if detail==2:
+                        # Upturned corner finial (dau dao), interpretive C: rises and curls outward along the hip.
+                        g.tube(mat+"_rib",[(x*.97,y*.97,zz),(x,y,zz+.08),(x*1.02,y*1.02,zz+.38),(x*1.035,y*1.035,zz+.78),(x*1.025,y*1.025,zz+1.02),(x*1.005,y*1.005,zz+1.06)],.12,n=8)
+                        g.ellipsoid(mat+"_rib",x*1.005,y*1.005,zz+1.02,.16,.16,.13,n=10,m=6)
+                    else:g.tube(mat+"_rib",[(x*.97,y*.97,zz),(x,y,zz+.05),(x*1.012,y*1.012,zz+.26)],.095)
         g.poly(mat,[p(i,-1,1) for i in range(4)],[(0,1,2,3)])
         if upper:
             g.tube(mat+"_rib",[(-tx,0,z+h+.1),(tx,0,z+h+.1)],.19)
@@ -166,6 +176,18 @@ class PalaceBuilder:
                     for sign in (-1,1):
                         g.box("gold_rib",x+sign*r*(1.25+j*.35),y,zz+.13,r*.67,r*.95,.12)
                 if not grid:g.cylinder("stone_trim",x,y,b+.17,r*1.22,.07,n=16)
+            if grid:
+                # Outward stepped bracket arms (B/C): three tiers toward the eave, bearing blocks on the lower two, eave purlin on the top tier.
+                for x,y in coords:
+                    dirs=([(math.copysign(1,x),0)] if x in (xs[0],xs[-1]) else [])+([(0,math.copysign(1,y))] if y in (ys[0],ys[-1]) else [])
+                    for ox,oy in dirs:
+                        for j,L in enumerate((1.0,1.6,2.2) if ox else (.8,1.3,1.8)):
+                            zz=b+h+.10+j*.16+(.012 if oy else 0)
+                            g.box("timber",x+ox*L/2,y+oy*L/2,zz,L if ox else r*.8,r*.8 if ox else L,.15)
+                            if j<2:g.box("lacquer",x+ox*(L-.12),y+oy*(L-.12),zz+.15,r*1.1,r*1.1,.12)
+                pz=b+h+.56
+                for y in (ys[0],ys[-1]):g.box("timber",0,y+math.copysign(1.8,y),pz,span+4.6,.2,.08)
+                for x in (xs[0],xs[-1]):g.box("timber",x+math.copysign(2.2,x),0,pz,.2,dep+3.38,.08)
             for y in (ys[0],ys[-1]):
                 g.box("timber",0,y,b+h-.56,bw,r*1.8,.13)
                 for j in range(bays*5+1):
@@ -200,7 +222,7 @@ class PalaceBuilder:
                         g.box("lacquer",sxv,yy,b+.18,.20,(y1-y0)*.86,h*.71)
                         for j in range(4):
                             g.box("timber",sxv+math.copysign(.003*w,sxv),yy+(j-1.5)*(y1-y0)*.16,b+h*.36,.12,.07,h*.29)
-        roofb=RoofBuilder(g);e=b+h+.43
+        roofb=RoofBuilder(g);e=b+h+(.78 if royal and grid else .43)
         roofb.build(w*1.07,d*1.10,e,h*(.39 if royal else .51),roof,upper=tiers==1,detail=2 if royal else 1)
         if tiers==2:
             zz=e+h*(.37 if royal else .47)
