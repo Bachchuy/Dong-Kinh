@@ -25,7 +25,7 @@ Gate: reference board + evidence registry + ảnh baseline đánh dấu lỗi, t
 ## R2 — Hero Dragon (P0, ưu tiên cao nhất)
 Tạo blender/dragon_sculpt.py và data/dragon_profile.json; geometry độc lập khỏi PalaceBuilder. Không thêm chi tiết vào ống rồng cũ.
 - Primary: biên dạng thân thuôn theo dốc thềm, thể tích đầu có trán/hàm/mõm, mắt nằm trong hốc, sừng/râu/bờm theo reference. Đuôi kết thúc có chủ đích. Dáng rồng gắn với khối đá lan can, không như rắn nằm trên thanh ray.
-- Secondary: vảy so le theo hệ tọa độ dọc thân (parallel transport), sống lưng có nhịp, chân/móng bám bệ; mặt bên có relief. Dùng biến dạng mesh theo spline, radius profile, symmetry có kiểm soát. Tránh các viên hình cầu gắn đều trên mặt.
+- Secondary: vảy so le theo hệ tọa độ dọc thân (parallel transport), sống lưng có nhịp, chân/móng bám bệ; mặt bên có relief. Dùng biến dạng mesh theo spline, radius profile, symmetry có kiểm soát. Tránh các viên hình cầu gắn đều trên mặt. Cập nhật 2026-12-05 theo tư liệu (docs/dragon_stair_reference.md): thân rồng thềm Kính Thiên được mô tả là tròn mập, không có vảy, uốn 7 khúc sin, rồng dài 5,2 m, 11 bậc, thềm rộng 13,6 m; vì vậy thay "vảy so le" bằng bờm, vây lưng hình ngọn lửa, chân 5 móng, sóng nước và mây ba ngọn.
 - Tertiary: chạm khắc, gờ vảy, sứt nhẹ và hạt đá dùng shader/bake, không đắp hình học vô hạn.
 - Có thể dựng thủ công bằng sculpt hoặc mesh có giấy phép nếu reference phù hợp; procedural chỉ là trợ lực. Hero mesh dùng voxel remesh/subdivision cục bộ nếu cần, giữ bản editable; đánh giá hình dáng rồi mới bake.
 - Tích hợp 4 rail qua shared meshes/instances, phân biệt mức trang trí theo vị trí có căn cứ, chân đế tiếp xúc bậc đá. Bỏ toàn bộ placeholder cũ. Kiểm tra mặt sau và underside.
