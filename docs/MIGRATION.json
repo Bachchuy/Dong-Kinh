@@ -1,0 +1,93 @@
+{
+  "origin": "D:\\code\\isoforge",
+  "destination": "D:\\code\\DongKinh1490",
+  "source_unchanged": true,
+  "files": [
+    {
+      "source": "blender/imperial_architecture.py",
+      "destination": "blender/imperial_architecture.py",
+      "sha256_at_migration": "6b55a9176fa7b78c4da03999d20b99d84fba355d4886e68202741c525c949273"
+    },
+    {
+      "source": "blender/thang_long_scene.py",
+      "destination": "blender/thang_long_scene.py",
+      "sha256_at_migration": "a2af9f75ad5347acba74247f32decba1246644975883ad65f18e0791a95d0bbf"
+    },
+    {
+      "source": "recipes/thang_long_imperial_master_plan.json",
+      "destination": "data/master_plan.json",
+      "sha256_at_migration": "883ed2e56f4005756592b7d99a5080906a01962f66b5c382b5f17c20525947eb"
+    },
+    {
+      "source": "docs/profiles/THANG_LONG_IMPERIAL_HISTORICAL_REFERENCES.md",
+      "destination": "docs/historical_references.md",
+      "sha256_at_migration": "ebe2ae00c3b7bebf3acd0d92798ec63eeb6825995073e882218fba78c03133d6"
+    },
+    {
+      "source": "docs/profiles/THANG_LONG_IMPERIAL_REALISM_PASS.md",
+      "destination": "docs/BASELINE.md",
+      "sha256_at_migration": "adda21f8f1ca162df29025fc2bfddd65a0c0981703c04f44f5fd2f851528a963"
+    },
+    {
+      "source": "sandbox/verify_imperial_scene.py",
+      "destination": "tests/verify_scene.py",
+      "sha256_at_migration": "fa3006fff71b350dfb1dfb88e012bed79c7b47caaafa7e2e8b56e44c8c362ae0"
+    },
+    {
+      "source": "sandbox/verify_imperial_realism.py",
+      "destination": "tests/verify_realism.py",
+      "sha256_at_migration": "993d671119e0593eac2e2f65fb381c2cae79e4bd36215063c644acc7d467ba9d"
+    },
+    {
+      "source": "sandbox/dongkinh_roadmap.md",
+      "destination": "docs/ROADMAP.md",
+      "sha256_at_migration": "9e481607c9039ba00d6a4521e1df3497128fd95aea6e3f807ffebb33146bf6d0"
+    },
+    {
+      "source": "sandbox/dongkinh_build.py",
+      "destination": "build.py",
+      "sha256_at_migration": "fb9c91f28f06ae4e8ec2c921178373976975f9e6c19cfa967662d8bfcf730a11"
+    },
+    {
+      "source": "sandbox/dongkinh_readme.md",
+      "destination": "README.md",
+      "sha256_at_migration": "64a0b4868c3ea0c50e3f9e415dec76e443848862ac756e881d700772cf8c922e"
+    },
+    {
+      "source": "LICENSE",
+      "destination": "LICENSE",
+      "sha256_at_migration": "e3e4d0710a98ec06edd323b0cf9b54f325649f8131ed113e742f1eab6b669dbd"
+    },
+    {
+      "source": "output/final/scenes/thang_long_imperial_citadel/thang_long_imperial_citadel.blend",
+      "destination": "output/final/scenes/thang_long_imperial_citadel/thang_long_imperial_citadel.blend",
+      "sha256_at_migration": "91a629a581f28c3f6838446d6d162eaad5c62ceab50b77b23956c6448c86128e"
+    },
+    {
+      "source": "output/final/scenes/thang_long_imperial_citadel/master_plan.json",
+      "destination": "output/final/scenes/thang_long_imperial_citadel/master_plan.json",
+      "sha256_at_migration": "883ed2e56f4005756592b7d99a5080906a01962f66b5c382b5f17c20525947eb"
+    },
+    {
+      "source": "output/final/scenes/thang_long_imperial_citadel/historical_references.md",
+      "destination": "output/final/scenes/thang_long_imperial_citadel/historical_references.md",
+      "sha256_at_migration": "ebe2ae00c3b7bebf3acd0d92798ec63eeb6825995073e882218fba78c03133d6"
+    },
+    {
+      "source": "output/final/scenes/thang_long_imperial_citadel/overview.png",
+      "destination": "output/final/scenes/thang_long_imperial_citadel/overview.png",
+      "sha256_at_migration": "794091b546c9ca0e6c75a2b75cfc1d6784ce702e2e17f8a690e37fe25ca2e520"
+    },
+    {
+      "source": "output/final/scenes/thang_long_imperial_citadel/imperial_axis.png",
+      "destination": "output/final/scenes/thang_long_imperial_citadel/imperial_axis.png",
+      "sha256_at_migration": "fd42893ddbde6063cf48e67f00644554cb2a415170e021ac4f04980d53a64b7f"
+    },
+    {
+      "source": "output/final/scenes/thang_long_imperial_citadel/ground_view.png",
+      "destination": "output/final/scenes/thang_long_imperial_citadel/ground_view.png",
+      "sha256_at_migration": "0496150c247b93a449481543b47c138afb561d11b6569ba693fde84a8f6f0512"
+    }
+  ],
+  "note": "verify_realism.py adapted after checksum validation; source and existing output retained as archival baseline"
+}
