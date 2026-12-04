@@ -113,8 +113,8 @@ sun("Sky_fill", (0.45, 0.25, -1.0), .75, (.8, .89, 1), 25)
 head = V(rp["dragon_rail"]["head"]["length"])
 cams = {}
 for name, loc, tgt, lens, clip in (
-        ("cam_head", (0.30, 0.95, 1.05), (-dx + dt / 2, 0.95, 1.05), 35, (0.05, 200)),
-        ("cam_stair", (7.0, -4.0, 4.4), (-dx + dt / 2, 2.4, 1.3), 40, (0.2, 500)),
+        ("cam_head", (-dx + 1.7, -2.3, 1.05), (-dx, 0.2, 0.85), 30, (0.05, 200)),
+        ("cam_stair", (2.8, -6.0, 1.8), (-0.5, 1.8, 1.0), 28, (0.2, 500)),
         ("cam_facade", (0.0, -72.0, 7.0), (0.0, run + 8, 4.0), 40, (1.0, 800))):
     d = bpy.data.cameras.new(name); d.lens = lens; d.clip_start, d.clip_end = clip
     o = bpy.data.objects.new(name, d); root.objects.link(o); o.location = loc

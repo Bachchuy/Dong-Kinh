@@ -19,45 +19,55 @@
     "run_total": {"v": 5.08, "ev": "A"}
   },
   "dragon_rail": {
+    "form": {"v": "round_on_top", "ev": "B", "note": "tuong tron nam tren dinh thanh bac, nhin duoc tu hai mat (anh U-01, U-03)"},
     "base_length": {"v": 5.08, "ev": "A"},
     "thickness": {"v": 0.44, "ev": "A"},
-    "height_vass": {"v": 2.7, "ev": "A", "note": "VASS: thanh bac cao 2,7 m. CHUA XAC DINH thanh bac cao 2,7 m tinh tu dau? Mo hinh khong dung truc tiep so nay; xem band_above_steps"},
-    "band_above_steps": {"v": 0.95, "ev": "C", "note": "chieu cao mat thanh bac phia tren mep bac, uoc luong de rong dai 5,2 m nam tron tren mat thanh bac; CAN doi chieu anh"},
+    "height_vass": {"v": 2.7, "ev": "A", "note": "VASS: thanh bac cao 2,7 m o dau tren ngang mat nen; phan phien tren mep bac tao dai do cho day khuc rong"},
+    "band_above_steps": {"v": 0.45, "ev": "C", "note": "chieu cao dinh phien phia tren mep bac de day khuc rong ti len"},
     "dragon_length": {"v": 5.2, "ev": "A", "note": "dai doc theo thanh bac"},
-    "bends": {"v": 7, "ev": "A", "note": "uon 7 khuc hinh sin"},
-    "bend_amplitude_start": {"v": 0.16, "ev": "C"},
-    "bend_amplitude_end": {"v": 0.07, "ev": "C"},
-    "margin_below_top_edge": {"v": 0.0, "ev": "C"},
+    "bends": {"v": 7, "ev": "A", "note": "7 khuc uon dung hinh sin doc tren dinh thanh bac"},
+    "hump_amplitude_start": {"v": 0.45, "ev": "B", "note": "vong dau sau gay cao nhat (anh U-01, U-03)"},
+    "hump_amplitude_end": {"v": 0.15, "ev": "B"},
+    "trough_factor": {"v": 0.35, "ev": "C", "note": "do chim day khuc so voi bien do vong"},
+    "lateral_sway": {"v": 0.05, "ev": "C", "note": "lac ngang nhe theo truc X"},
     "body_radius_table": {
-      "ev": "C",
-      "note": "than tron map, khong vay; (t, ban kinh)",
-      "v": [[0.0, 0.095], [0.12, 0.125], [0.30, 0.135], [0.55, 0.115], [0.80, 0.085], [1.0, 0.035]]
+      "ev": "B",
+      "note": "than tron map day gan bang be day phien, khong vay; (t, ban kinh)",
+      "v": [[0.0, 0.11], [0.06, 0.18], [0.14, 0.21], [0.40, 0.20], [0.70, 0.16], [0.90, 0.10], [1.0, 0.04]]
     },
-    "body_flatten_out": {"v": 0.62, "ev": "C", "note": "ti le be day theo truc X so voi ban kinh (relief nua chim)"},
+    "body_flatten_out": {"v": 1.0, "ev": "B", "note": "than tron (ti le 1.0), khong det nhu phu dieu"},
     "scales": {"v": false, "ev": "A", "note": "than khong co vay theo S10"},
     "head": {
-      "length": {"v": 0.78, "ev": "C"},
-      "pitch_up_deg": {"v": 24, "ev": "B", "note": "dau ngang cao"},
+      "length": {"v": 0.95, "ev": "B", "note": "dau lon o dau duoi (anh U-01, U-02, U-03)"},
+      "half_width": {"v": 0.22, "ev": "B"},
+      "half_height": {"v": 0.25, "ev": "B"},
+      "projection_beyond_foot": {"v": 0.70, "ev": "B", "note": "dau nho ra truoc chan thanh bac khoang 0,7 m"},
+      "center_height": {"v": 0.58, "ev": "B", "note": "tam dau cao khoang 0,58 m de co vong len sau gay va do cam ngan nhu U-03"},
+      "pitch_up_deg": {"v": 5, "ev": "B", "note": "dau gan nam ngang, hoi ngang 5 do"},
       "stations": {
         "ev": "C",
-        "note": "(a, nua rong, nua cao, lech doc): tran do, mui cao, mat tron",
-        "v": [[-0.32, 0.020, 0.030, 0.00], [-0.20, 0.075, 0.110, 0.01], [-0.06, 0.118, 0.160, 0.032], [0.08, 0.145, 0.195, 0.065], [0.22, 0.165, 0.225, 0.085], [0.34, 0.170, 0.235, 0.090], [0.46, 0.152, 0.195, 0.065], [0.60, 0.132, 0.148, 0.025], [0.78, 0.140, 0.120, 0.00], [0.90, 0.115, 0.085, -0.01], [1.00, 0.045, 0.045, -0.01]]
+        "note": "[a, half_w, half_h, z_off], a=0 o gay, 1 o mui; thon ve mom su tu",
+        "v": [[-0.10, 0.14, 0.16, 0.0], [0.0, 0.19, 0.21, 0.03], [0.25, 0.22, 0.24, 0.05], [0.45, 0.20, 0.21, 0.03], [0.65, 0.155, 0.145, -0.01], [0.85, 0.135, 0.125, 0.02], [1.0, 0.075, 0.075, 0.04]]
       },
-      "eye_radius": {"v": 0.042, "ev": "A", "note": "mat tron"},
-      "pearl_radius": {"v": 0.075, "ev": "A", "note": "mieng ngam ngoc"},
-      "tusks": {"v": 2, "ev": "A", "note": "hai nanh nhon"}
+      "eye_radius": {"v": 0.075, "ev": "B", "note": "mat loi tron lon duoi go may day (anh U-02)"},
+      "lip_curls_per_side": {"v": 7, "ev": "B", "note": "hang xoan oc chay doc moi tren va moi duoi moi ben (anh U-02)"},
+      "horn_length": {"v": 0.55, "ev": "B", "note": "sung dai thang thon vuot ngang ra sau"},
+      "pearl_radius": {"v": 0.085, "ev": "A", "note": "ngoc trong mieng (U-01, U-02)"},
+      "tusks": {"v": 2, "ev": "A", "note": "hai nanh"}
     },
-    "mane": {"lobes": {"v": 7, "ev": "B"}, "length": {"v": 0.68, "ev": "C"}},
-    "dorsal_fin": {"count": {"v": 38, "ev": "B", "note": "vay lung hinh ngon lua trai deu"}, "height": {"v": 0.095, "ev": "C"}},
+    "mane": {"plumes": {"v": 3, "ev": "B", "note": "khoang 3 chum o gay (anh U-01)"}, "blades_per_plume": {"v": 6, "ev": "B", "note": "chum luoi phang co ranh song song"}, "length": {"v": 0.72, "ev": "B"}},
+    "dorsal_plume_blades": {"v": 5, "ev": "B", "note": "moi dinh vong co chum 5 luoi phang co ranh"},
+    "dorsal_fin": {"count": {"v": 34, "ev": "B", "note": "vay nho deu doc song lung giua cac chum"}, "height": {"v": 0.07, "ev": "C"}},
     "legs": {
       "count": {"v": 4, "ev": "A"},
       "claws_per_foot": {"v": 5, "ev": "A"},
-      "anchors_t": {"v": [0.04, 0.34, 0.56, 0.78], "ev": "C"},
+      "anchors_t": {"v": [0.20, 0.42, 0.62, 0.82], "ev": "C"},
       "pose": {"v": ["front_reach_whisker", "mid_brace", "mid_brace", "rear_tucked"], "ev": "A"}
     },
-    "belly_ribs": {"pitch": {"v": 0.075, "ev": "B"}, "depth": {"v": 0.035, "ev": "C"}},
-    "waves": {"count": {"v": 6, "ev": "A"}},
-    "clouds": {"lobes_per_cloud": {"v": 3, "ev": "A"}}
+    "belly_ribs": {"pitch": {"v": 0.08, "ev": "B"}, "depth": {"v": 0.03, "ev": "C"}},
+    "waves": {"count": {"v": 7, "ev": "A"}},
+    "clouds": {"lobes_per_cloud": {"v": 3, "ev": "A"}},
+    "chin_support": {"v": "stone_coil", "ev": "C", "note": "anh U-03: cuon xoan da do cam cham dat; co the khong phai nguyen goc. Gia kim loai o U-01 la hien dai va bi loai tru"}
   },
   "long_van_rail": {
     "base_length": {"v": 4.64, "ev": "A"},

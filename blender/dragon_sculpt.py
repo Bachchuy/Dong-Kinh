@@ -1,7 +1,7 @@
-"""Hero stair rails of Kinh Thien palace: dragon rail and long-van rail.
+"""Hero stair rails of Kinh Thien palace: dragon rail (round sculpture on top) and long-van rail.
 
-Independent of PalaceBuilder. Local axes: X across rail thickness (+X = lane-facing relief
-face), Y along the stair (up-stair), Z up. Origin at the foot of the rail, thickness centre.
+Independent of PalaceBuilder. Local axes: X across rail thickness (centre X=0), Y along the
+stair (up-stair), Z up. Origin at the foot of the rail, thickness centre.
 Evidence tags (A/B/C) live in data/dragon_profile.json. Run inside Blender (bpy, bmesh).
 """
 import json, math
@@ -10,7 +10,6 @@ import bpy, bmesh
 from mathutils import Vector
 
 ROOT = Path(__file__).resolve().parent.parent
-HEAD_BACK_OVERLAP = 0.20   # skull overlaps this much of the body start
 PROFILE = ROOT / "data" / "dragon_profile.json"
 
 
@@ -144,19 +143,18 @@ def spiral(center, r0, turns, y_dir, z_dir, x, start_angle=0.0, n=40, r1=None):
 
 # ---------------------------------------------------------------- rail frame
 class RailFrame:
-    """Rail top edge runs parallel to the stair, `band` metres above the upper envelope of the treads.
-    The band height is an assumption (C): VASS gives 2.7 m as the rail height, which is not
-    reconcilable with a dragon carved over the full 5.2 m run unless the band is above the steps."""
+    """Slab top runs parallel to the stair, `band` metres above the tread noses.
+    VASS 2.7 m is the rail height at the top end level with the platform; the band above
+    the tread noses forms the sloped coping on which the dragon troughs rest (B/C)."""
     def __init__(self, length, thickness, band, slope, rise, steps, y_offset=0.0):
         self.L, self.t, self.band_h = length, thickness, band
-        self.slope = slope          # stair rise per metre of run
-        self.rise = rise            # one riser
-        self.y_off = y_offset       # rail foot position along the stair run
+        self.slope = slope
+        self.rise = rise
+        self.y_off = y_offset
         self.steps = steps
         self.h0, self.h1 = self.top(0.0), self.top(length)
 
     def nosing(self, y):
-        """Upper envelope of the tread noses (a safe line above every tread)."""
         return self.slope * (y + self.y_off) + self.rise
 
     def top(self, y):
@@ -169,45 +167,61 @@ class RailFrame:
         return self.nosing(y) + 0.5 * self.band_h
 
 
-def spine_points(rp, count=360):
-    """Dragon spine in the lane-facing plane. Returns (points, frame, t_list, lateral)."""
-    L = val(rp["dragon_rail"]["base_length"])
-    t_ = val(rp["dragon_rail"]["thickness"])
+def spine_points(rp, count=400):
+    """Vertical-undulating dragon spine along the slab top (X~0). Returns (pts, frame, ts, disp, head_origin, F, U)."""
+    dr = rp["dragon_rail"]
     st = rp["stair"]
-    fr = RailFrame(L, t_, val(rp["dragon_rail"]["band_above_steps"]),
-                   val(st["platform_height"]) / val(st["run_total"]), val(st["platform_height"]) / val(st["steps"]), val(st["steps"]))
-    dl = val(rp["dragon_rail"]["dragon_length"])
-    bends = val(rp["dragon_rail"]["bends"])
-    a0, a1 = val(rp["dragon_rail"]["bend_amplitude_start"]), val(rp["dragon_rail"]["bend_amplitude_end"])
-    head_len = val(rp["dragon_rail"]["head"]["length"])
-    pitch = math.radians(val(rp["dragon_rail"]["head"]["pitch_up_deg"]))
-    # Positions are measured along the slope direction (sigma). Head tip sits at sigma_tip and the
-    # tail tip at sigma_tip + dragon_length, so dragon length = tip-to-tip along the rail.
-    cos_t = 1.0 / math.sqrt(1.0 + fr.slope ** 2)
-    sigma_tip = 0.10
-    sigma_neck = sigma_tip + head_len * math.cos(pitch) - HEAD_BACK_OVERLAP
-    sigma_end = sigma_tip + dl
-    pts, ts, lat = [], [], []
+    L = val(dr["base_length"])
+    t_ = val(dr["thickness"])
+    fr = RailFrame(L, t_, val(dr["band_above_steps"]),
+                   val(st["platform_height"]) / val(st["run_total"]),
+                   val(st["platform_height"]) / val(st["steps"]),
+                   val(st["steps"]))
+    dl = val(dr["dragon_length"])
+    bends = val(dr["bends"])
+    a0, a1 = val(dr["hump_amplitude_start"]), val(dr["hump_amplitude_end"])
+    tf = val(dr["trough_factor"])
+    sway = val(dr["lateral_sway"])
+
+    hd = dr["head"]
+    hl = val(hd["length"])
+    pitch = math.radians(val(hd["pitch_up_deg"]))
+    proj = val(hd["projection_beyond_foot"])
+    hc = val(hd["center_height"])
+    F = Vector((0.0, -math.cos(pitch), math.sin(pitch))).normalized()
+    U = Vector((0.0, math.sin(pitch), math.cos(pitch))).normalized()
+    # a=0 at nape, a=1 at nose tip -> nose tip sits at y = -proj
+    y_head_back = -proj + hl * math.cos(pitch)
+    head_origin = Vector((0.0, y_head_back, hc - 0.04))
+    head_tip = head_origin + F * hl
+
+    # Solve y_end so tip-to-tip distance along the stair axis equals dragon_length (5.2 m)
+    d_ax = Vector((0.0, 1.0, fr.slope)).normalized()
+    y_neck = 0.22
+    c_base = fr.top(0.0) + 0.04
+    # pts[-1] = (0, y_end, fr.slope*y_end + c_base) -> dot with d_ax = y_end*d_ax.y + (fr.slope*y_end + c_base)*d_ax.z
+    denom = d_ax.y + fr.slope * d_ax.z
+    y_end = (dl + head_tip.dot(d_ax) - c_base * d_ax.z) / denom
+
+    pts, ts, disp = [], [], []
     for i in range(count + 1):
         s = i / count
-        y = (sigma_neck + (sigma_end - sigma_neck) * s) * cos_t
-        slope = (fr.mid(y + 0.01) - fr.mid(y - 0.01)) / 0.02
-        d = Vector((0, 1, slope)).normalized()
-        n = Vector((0, -d.z, d.y))
+        y = y_neck + (y_end - y_neck) * s
         amp = a0 + (a1 - a0) * s
-        amp = min(amp, 0.38 * fr.band(y))
-        l = amp * math.sin(bends * math.pi * s)
-        base = Vector((t_ / 2, y, fr.mid(y)))
-        pts.append(base + n * l)
+        raw = math.sin(bends * math.pi * s)
+        d_val = amp * raw if raw >= 0.0 else tf * amp * raw
+        x = sway * math.sin(bends * math.pi * s)
+        z = fr.top(y) + 0.04 + d_val
+        pts.append(Vector((x, y, z)))
         ts.append(s)
-        lat.append(l)
-    return pts, fr, ts, lat
+        disp.append(d_val)
+    return pts, fr, ts, disp, head_origin, F, U, head_tip, d_ax
 
 
-def count_bends(lat):
-    """Number of half-waves (khuc) of the lateral displacement = zero crossings + 1."""
+def count_bends(disp):
+    """Number of half-waves (khuc) of the vertical displacement = zero crossings + 1."""
     eps = 1e-4
-    s = [x for x in lat if abs(x) > eps]
+    s = [x for x in disp if abs(x) > eps]
     return sum(1 for a, b in zip(s, s[1:]) if (a > 0) != (b > 0)) + 1
 
 
@@ -227,215 +241,296 @@ def slab(fr, thickness, bevel=0.018):
     return bm
 
 
-def dragon_relief(rp):
-    """All relief parts of the stone dragon. Returns Soup and info dict."""
+def dragon_round(rp):
+    """Round-sculpted dragon perched atop the balustrade slab, visible from both sides."""
     dr = rp["dragon_rail"]
-    pts, fr, ts, lat = spine_points(rp)
+    pts, fr, ts, disp, origin, F, U, head_tip, d_ax = spine_points(rp, count=400)
     t_ = fr.t
-    face_x = t_ / 2
     S = Soup()
     table = val(dr["body_radius_table"])
     flat = val(dr["body_flatten_out"])
     rib_pitch = val(dr["belly_ribs"]["pitch"])
     rib_depth = val(dr["belly_ribs"]["depth"])
-    # cumulative arc length for belly ribs
+    Xo = Vector((1.0, 0.0, 0.0))
+
+    # cumulative arc length for parallel belly ribs
     arc = [0.0]
     for a, b in zip(pts, pts[1:]):
         arc.append(arc[-1] + (b - a).length)
 
+    # With ref = -Xo, e2 = tg x (-X) points roughly UP (+Z), so sin(a) < 0 is the -Z belly
     def body_r(i, t, a):
         r = _interp(table, t)[0]
-        # belly = side facing the bottom edge (-n); local e2 direction handled via angle
         belly = max(0.0, -math.sin(a))
-        r *= 1.0 + belly * rib_depth / max(r, 0.05) * math.cos(math.tau * arc[i] / rib_pitch)
-        return (r * flat, r)  # rx along ref(out X), ry in-plane
-    tube(S, pts, body_r, n=22, ref=Vector((1, 0, 0)))
-    # --- head
+        r *= 1.0 + belly * (rib_depth / max(r, 0.05)) * math.cos(math.tau * arc[i] / rib_pitch)
+        return (r * flat, r)
+
+    tube(S, pts, body_r, n=24, ref=-Xo)
+
+    # --- Head (round sculpture projecting forward at foot, nearly horizontal)
     hd = dr["head"]
     hl = val(hd["length"])
-    pitch = math.radians(val(hd["pitch_up_deg"]))
-    neck = pts[0]
-    d0 = (pts[1] - pts[0]).normalized()
-    fwd_plane = -d0
-    up_plane = Vector((0, -fwd_plane.z, fwd_plane.y))
-    if up_plane.z < 0:
-        up_plane = -up_plane
-    F = (fwd_plane * math.cos(pitch) + up_plane * math.sin(pitch)).normalized()
-    U = F.cross(Vector((1, 0, 0)))
-    if U.z < 0:
-        U = -U
-    Xo = Vector((1, 0, 0))
     stations = val(hd["stations"])
-    head_x = face_x + 0.03
-    # skull overlaps the first part of the body so neck and head merge (no flat cut)
-    origin = Vector((head_x, neck.y, neck.z)) + d0 * HEAD_BACK_OVERLAP
-    sx = 1.85
+    sx = 2.0
 
-    def head_ring(a, scale=1.0, drop=0.0, n=20):
-        w, h, off = _interp(stations, a)
-        c = origin + F * (a * hl) + U * (off + drop)
+    def head_ring(a, sx_scale=1.0, sz_scale=1.0, z_shift=0.0, n=22):
+        w, h, zoff = _interp(stations, a)
+        c = origin + F * (a * hl) + U * (zoff + z_shift)
         ring = []
         for j in range(n):
             ang = j * math.tau / n
             cx, sy = math.cos(ang), math.sin(ang)
             px = math.copysign(abs(cx) ** (2 / sx), cx)
             py = math.copysign(abs(sy) ** (2 / sx), sy)
-            ring.append(c + Xo * (px * w * scale * flat) + U * (py * h * scale))
+            ring.append(c + Xo * (px * w * sx_scale) + U * (py * h * sz_scale))
         return ring
-    rings = [head_ring(-0.32 + 1.32 * i / 24) for i in range(25)]
+
+    # Upper skull / snout
+    rings = [head_ring(-0.10 + 1.10 * i / 24) for i in range(25)]
     loft(S, rings, True, True)
-    # lower jaw, tapered back into the cheek so no flat cut is visible
+
+    # Lower jaw (clearly open at front ~0.085 m for the pearl, tapering smoothly into the cheeks)
     jaw = []
-    for i in range(12):
-        u = i / 11
-        a = 0.20 + 0.78 * u
-        w, h, off = _interp(stations, a)
-        taper = math.sin(math.pi * min(1.0, u * 1.12)) ** 0.75
-        taper = max(0.06, taper) if u < 0.85 else max(0.15, 1.0 - (u - 0.85) / 0.15 * 0.80)
-        c = origin + F * (a * hl) + U * (off - h * 0.88 - 0.01 - 0.045 * (a - 0.20))
+    for i in range(14):
+        u = i / 13
+        a = 0.20 + 0.75 * u
+        w, h, zoff = _interp(stations, a)
+        taper = max(0.08, math.sin(math.pi * min(1.0, u * 1.10)) ** 0.7)
+        c = origin + F * (a * hl) + U * (zoff - h * 0.72 - 0.085 * u)
         ring = []
         for j in range(16):
             ang = j * math.tau / 16
-            ring.append(c + Xo * (math.cos(ang) * w * 0.74 * flat * taper) + U * (math.sin(ang) * h * 0.36 * taper))
+            ring.append(c + Xo * (math.cos(ang) * w * 0.74 * taper) + U * (math.sin(ang) * h * 0.34 * taper))
         jaw.append(ring)
     loft(S, jaw, True, True)
-    # pearl held in the mouth
+
+    # Pearl held in front of open mouth (U-01, U-02)
     pr = val(hd["pearl_radius"])
-    ellipsoid(S, origin + F * (hl * 0.80) + U * (-0.03), pr, pr, pr, n=14, m=10)
-    # eyes in socket: brow ridge + eye ball
-    er = val(hd["eye_radius"]) * 1.2
-    ew, eh, eoff = _interp(stations, 0.45)
+    ellipsoid(S, origin + F * (hl * 0.88) + U * (-0.025), pr * 0.92, pr, pr * 0.95, n=16, m=12)
+
+    # Upturned lion nose + nostril spirals (U-02)
+    ellipsoid(S, origin + F * (hl * 0.91) + U * 0.135, 0.068, 0.080, 0.072, n=14, m=10, axes=(Xo, F, U))
     for sgn in (1, -1):
-        c = origin + F * (hl * 0.45) + U * (eoff + eh * 0.15) + Xo * (sgn * ew * flat * 0.82)
-        ellipsoid(S, c, er, er * 1.1, er, n=10, m=8)
-        brow = [c + F * (-0.07 + 0.14 * k / 8) + U * (er * 1.3 + 0.03 * math.sin(math.pi * k / 8)) + Xo * (sgn * 0.01) for k in range(9)]
-        tube(S, brow, lambda i, t, a: 0.024 * (0.6 + 0.4 * math.sin(math.pi * t)), n=8)
-    # nostrils and lion nose
-    nw, nh, noff = _interp(stations, 0.86)
-    ellipsoid(S, origin + F * (hl * 0.86) + U * (noff + nh * 0.55), 0.12 * flat, 0.09, 0.075, n=12, m=8, axes=(Xo, F, U))
-    # tusks
+        nc = origin + F * (hl * 0.84) + U * 0.115 + Xo * (sgn * 0.068)
+        nsp = spiral((nc.y, nc.z), 0.036, 1.25, (F.y, F.z), (U.y, U.z), nc.x, start_angle=0.5, n=20)
+        tube(S, nsp, lambda i, t, a: (0.012, 0.014 * (1 - 0.5 * t) + 0.004), n=6, ref=Xo)
+
+    # Large bulging eyes under thick brow ridges + 3 flame brow tufts (U-02)
+    er = val(hd["eye_radius"])
+    ew, eh, eoff = _interp(stations, 0.42)
     for sgn in (1, -1):
-        base = origin + F * (hl * 0.74) + U * (-0.05) + Xo * (sgn * 0.075 * flat)
-        tube(S, [base + F * 0.0, base + F * 0.03 + U * -0.06, base + F * 0.06 + U * -0.11], lambda i, t, a: 0.028 * (1 - 0.85 * t) + 0.003, n=8)
-    # horns with a branch, swept ears
+        ec = origin + F * (hl * 0.42) + U * (eoff + 0.04) + Xo * (sgn * ew * 0.84)
+        ellipsoid(S, ec, er, er * 1.15, er, n=14, m=10, axes=(Xo, F, U))
+        # Thick arched brow ridge
+        brow = [ec + F * (-0.11 + 0.22 * k / 10) + U * (er * 1.15 + 0.045 * math.sin(math.pi * k / 10)) + Xo * (sgn * 0.012) for k in range(11)]
+        tube(S, brow, lambda i, t, a: 0.036 * (0.55 + 0.55 * math.sin(math.pi * t)), n=10)
+        # 3 flame-like brow plumes sweeping back over the temple
+        for b in range(3):
+            b0 = ec + F * (-0.04 - 0.03 * b) + U * (er * 1.35 + 0.015 * b) + Xo * (sgn * (0.01 + 0.01 * b))
+            bpath = [b0 + (-F) * (0.22 * q / 8) + U * (0.04 * math.sin(math.pi * q / 8) + 0.03 * q / 8) + Xo * (sgn * 0.015 * q / 8) for q in range(9)]
+            tube(S, bpath, lambda i, t, a: (0.010, 0.026 * (1 - t) ** 0.7 + 0.004), n=6, ref=Xo)
+
+    # Upper & lower lip bars + 7 spiral curls per side per lip (U-02 signature detail)
+    n_curls = val(hd["lip_curls_per_side"])
     for sgn in (1, -1):
-        hb = origin + F * (hl * 0.22) + U * 0.19 + Xo * (sgn * 0.105 * flat)
-        main = [hb + (-F) * (0.36 * k / 11) + U * (0.055 * math.sin(math.pi * k / 11) + 0.11 * k / 11) + Xo * (sgn * 0.025 * k / 11) for k in range(12)]
-        tube(S, main, lambda i, t, a: 0.032 * (1 - 0.82 * t) + 0.004, n=10)
-        br0 = main[5]
-        branch = [br0 + (-F) * (0.12 * k / 6) + U * (0.13 * k / 6) + Xo * (sgn * 0.015 * k / 6) for k in range(7)]
-        tube(S, branch, lambda i, t, a: 0.018 * (1 - 0.82 * t) + 0.003, n=8)
-        eb = origin + F * (hl * 0.17) + U * 0.11 + Xo * (sgn * 0.145 * flat)
-        ear = [eb + (-F) * (0.15 * k / 6) + U * (0.04 * math.sin(math.pi * k / 6)) + Xo * (sgn * 0.025 * k / 6) for k in range(7)]
-        tube(S, ear, lambda i, t, a: (0.014, 0.038 * math.sin(math.pi * (0.15 + 0.75 * t)) + 0.006), n=8, ref=Xo)
-    # whiskers with curled tips (xoan dau), offset laterally so left/right curls stay distinct
-    for sgn, up, rr in ((1, 1.0, 0.068), (-1, 0.55, 0.082)):
-        w0 = origin + F * (hl * 0.88) + U * 0.02 + Xo * (sgn * 0.095)
-        straight = [w0 + F * (0.26 * k / 10) + U * (0.11 * math.sin(math.pi * k / 10) * up) + Xo * (sgn * 0.02 * k / 10) for k in range(11)]
-        endp = straight[-1]
-        curl = spiral((endp.y, endp.z), rr, 1.35, (F.y, F.z), (U.y, U.z), endp.x, start_angle=math.pi, n=28)
-        tube(S, straight + curl, lambda i, t, a: 0.017 * (1 - 0.55 * t) + 0.004, n=8)
-    # mane: thick sculpted crest of overlapping swept-back locks along the nape
-    ml = val(dr["mane"]["length"])
-    lobes = val(dr["mane"]["lobes"])
-    for k in range(lobes):
-        s0 = 0.005 + 0.022 * k
-        i0 = int(s0 * (len(pts) - 1))
+        # Upper lip tube + flush carved spiral rosettes
+        ulip = []
+        for k in range(15):
+            a = 0.16 + 0.78 * k / 14
+            w, h, zoff = _interp(stations, a)
+            ulip.append(origin + F * (a * hl) + U * (zoff - h * 0.42) + Xo * (sgn * w * 0.84))
+        tube(S, ulip, lambda i, t, a: 0.025 * (0.7 + 0.3 * math.sin(math.pi * t)), n=8)
+        for c in range(n_curls):
+            a = 0.20 + 0.68 * c / max(1, n_curls - 1)
+            w, h, zoff = _interp(stations, a)
+            cp = origin + F * (a * hl) + U * (zoff - h * 0.48) + Xo * (sgn * w * 0.86)
+            sp = spiral((cp.y, cp.z), 0.032, 1.45, (F.y, F.z), (U.y, U.z), cp.x, start_angle=c * 0.4, n=22)
+            tube(S, sp, lambda i, t, a: (0.015, 0.014 * (1 - 0.45 * t) + 0.004), n=8, ref=Xo)
+
+        # Lower lip tube + flush carved spiral rosettes
+        llip = []
+        for k in range(13):
+            a = 0.32 + 0.60 * k / 12
+            w, h, zoff = _interp(stations, a)
+            u = (a - 0.20) / 0.75
+            taper = max(0.08, math.sin(math.pi * min(1.0, u * 1.10)) ** 0.7)
+            llip.append(origin + F * (a * hl) + U * (zoff - h * 0.72 - 0.085 * u - h * 0.08) + Xo * (sgn * w * 0.72 * taper))
+        tube(S, llip, lambda i, t, a: 0.021 * (0.7 + 0.3 * math.sin(math.pi * t)), n=8)
+        for c in range(n_curls):
+            a = 0.34 + 0.54 * c / max(1, n_curls - 1)
+            w, h, zoff = _interp(stations, a)
+            u = (a - 0.20) / 0.75
+            taper = max(0.08, math.sin(math.pi * min(1.0, u * 1.10)) ** 0.7)
+            cp = origin + F * (a * hl) + U * (zoff - h * 0.72 - 0.085 * u - h * 0.11) + Xo * (sgn * w * 0.74 * taper)
+            sp = spiral((cp.y, cp.z), 0.026, 1.35, (F.y, F.z), (U.y, U.z), cp.x, start_angle=math.pi + c * 0.3, n=20)
+            tube(S, sp, lambda i, t, a: (0.013, 0.012 * (1 - 0.45 * t) + 0.004), n=8, ref=Xo)
+
+        # Tusks & short teeth
+        t0 = origin + F * (hl * 0.78) + U * (-0.015) + Xo * (sgn * 0.095)
+        tube(S, [t0, t0 + F * 0.02 - U * 0.04, t0 + F * 0.03 - U * 0.085], lambda i, t, a: 0.024 * (1 - 0.82 * t) + 0.003, n=8)
+        for k in range(3):
+            ta_ = 0.56 + 0.07 * k
+            tw, th, tz = _interp(stations, ta_)
+            tb = origin + F * (hl * ta_) + U * (tz - th * 0.60) + Xo * (sgn * tw * 0.72)
+            tube(S, [tb, tb - U * 0.035], lambda i, t, a: 0.012 * (1 - 0.7 * t), n=6)
+
+        # Straight tapering horns sweeping horizontally backward (U-01)
+        hlen = val(hd["horn_length"])
+        hb = origin + F * (hl * 0.22) + U * 0.18 + Xo * (sgn * 0.14)
+        hpath = [hb + (-F) * (hlen * k / 11) + U * (0.04 * (k / 11) + 0.02 * math.sin(math.pi * k / 11)) + Xo * (sgn * 0.04 * k / 11) for k in range(12)]
+        tube(S, hpath, lambda i, t, a: 0.038 * (1 - 0.82 * t) + 0.006, n=10)
+
+        # Ears swept back behind eyes
+        eb = origin + F * (hl * 0.24) + U * 0.05 + Xo * (sgn * 0.20)
+        epath = [eb + (-F) * (0.18 * k / 7) + Xo * (sgn * 0.03 * math.sin(math.pi * k / 7)) for k in range(8)]
+        tube(S, epath, lambda i, t, a: (0.016, 0.042 * math.sin(math.pi * (0.15 + 0.75 * t)) + 0.005), n=8, ref=Xo)
+
+        # Flowing cheek/chin beard tendrils tucked along the jaw/neck (no protruding side ball)
+        b0 = origin + F * (hl * 0.24) + U * (-0.11) + Xo * (sgn * 0.12)
+        bpath = [b0 + (-F) * (0.28 * k / 10) + U * (-0.03 * math.sin(math.pi * k / 10)) + Xo * (sgn * 0.01 * k / 10) for k in range(11)]
+        endb = bpath[-1]
+        bcurl = spiral((endb.y, endb.z), 0.032, 1.15, (F.y, F.z), (U.y, U.z), endb.x, start_angle=0.0, n=18)
+        tube(S, bpath + bcurl, lambda i, t, a: 0.015 * (1 - 0.55 * t) + 0.004, n=6)
+
+    # --- Carved stone chin coil support touching ground (U-03, C)
+    if val(dr.get("chin_support", "stone_coil")) == "stone_coil":
+        chin_p = origin + F * (hl * 0.52) + U * (-0.21)
+        # Compact C-shaped cloud scroll descending from under chin to ground ring
+        stem = []
+        for k in range(16):
+            u = k / 15
+            stem.append(Vector((0.0, chin_p.y - 0.14 * math.sin(math.pi * u), chin_p.z * (1 - u) + 0.055 * u)))
+        tube(S, stem, lambda i, t, a: 0.072 * (1.0 - 0.12 * math.sin(math.pi * t)), n=12)
+        # Ground cloud coil resting on the paving at Z=0.05
+        gx, gy, gz = 0.0, chin_p.y + 0.04, 0.05
+        coil_pts = []
+        for k in range(36):
+            u = k / 35
+            ang = 1.6 * math.tau * u
+            rr = 0.24 * (1.0 - 0.72 * u)
+            coil_pts.append(Vector((gx + rr * math.sin(ang), gy + rr * math.cos(ang), gz)))
+        tube(S, coil_pts, lambda i, t, a: 0.055 * (1.0 - 0.35 * t), n=10)
+
+    # --- Mane: 3 plumes x 6 flat grooved blades sweeping steeply up-back from nape (U-01)
+    mp = dr["mane"]
+    n_plumes = val(mp["plumes"])
+    n_blades = val(mp["blades_per_plume"])
+    mlen = val(mp["length"])
+    x_layers = (0.0, -0.048, 0.048)
+    for p_idx in range(n_plumes):
+        s_base = 0.002 + 0.036 * p_idx
+        i0 = min(len(pts) - 1, int(s_base * (len(pts) - 1)))
         p0 = pts[i0]
-        d = (pts[min(i0 + 6, len(pts) - 1)] - pts[max(i0 - 6, 0)]).normalized()
-        nn = Vector((0, -d.z, d.y))
-        if nn.z < 0:
-            nn = -nn
-        path = []
-        for q in range(16):
-            u = q / 15
-            path.append(Vector((face_x + 0.035 + 0.025 * math.sin(u * 5 + k), p0.y, p0.z)) + d * (ml * u * (0.50 + 0.08 * k)) + nn * (0.14 - 0.02 * k + 0.06 * math.sin(u * math.pi * 1.4 + k) + 0.03 * u))
-        tube(S, path, lambda i, t, a: (0.024, 0.072 * (1 - t) ** 0.6 + 0.006), n=10, ref=Xo)
-    # dorsal fin: flame shaped, evenly spread
+        r_body = _interp(table, s_base)[0]
+        for xl in x_layers:
+            for b in range(n_blades):
+                u_b = (b - (n_blades - 1) / 2) / max(1, (n_blades - 1) / 2)
+                bpath = []
+                for q in range(14):
+                    t = q / 13
+                    dy = mlen * t * (0.62 + 0.14 * abs(u_b)) + 0.04 * u_b * (1 - t)
+                    dz = r_body * 0.80 + mlen * (0.72 * t - 0.18 * t * t) + 0.04 * math.sin(t * math.pi * 1.6 + p_idx) + 0.025 * u_b
+                    dx = xl + 0.018 * math.sin(t * math.pi + p_idx) * (1 if xl >= 0 else -1)
+                    bpath.append(Vector((p0.x + dx, p0.y + dy, p0.z + dz)))
+                tube(S, bpath, lambda i, t, a: (0.014, 0.044 * (1 - t * 0.82) + 0.005), n=8, ref=Xo)
+
+    # --- Dorsal plumes at each crest (hump peaks: s = 1/14, 5/14, 9/14, 13/14) + regular small fins
+    bends = val(dr["bends"])
+    n_dorsal_blades = val(dr["dorsal_plume_blades"])
+    for c_k in range(0, bends, 2):
+        s_peak = (2 * c_k + 1) / (2 * bends)
+        if c_k == 0:
+            s_peak = 0.085  # merge smoothly behind nape mane on first high hump
+        i0 = min(len(pts) - 1, int(s_peak * (len(pts) - 1)))
+        p0 = pts[i0]
+        r_body = _interp(table, s_peak)[0]
+        scale_h = 1.0 - 0.45 * s_peak
+        for b in range(n_dorsal_blades):
+            u_b = (b - (n_dorsal_blades - 1) / 2)
+            bpath = []
+            for q in range(10):
+                t = q / 9
+                dy = 0.07 * u_b + 0.32 * scale_h * t
+                dz = r_body * 0.85 + 0.24 * scale_h * t + 0.025 * math.sin(t * math.pi)
+                bpath.append(Vector((p0.x, p0.y + dy, p0.z + dz)))
+            tube(S, bpath, lambda i, t, a: (0.012, 0.040 * scale_h * (1 - t * 0.85) + 0.004), n=8, ref=Xo)
+
     fn = val(dr["dorsal_fin"]["count"])
     fh = val(dr["dorsal_fin"]["height"])
     for k in range(fn):
-        s = 0.06 + 0.90 * k / (fn - 1)
-        i = min(len(pts) - 1, int(s * (len(pts) - 1)))
-        p = pts[i]
-        d = (pts[min(i + 5, len(pts) - 1)] - pts[max(i - 5, 0)]).normalized()
-        nn = Vector((0, -d.z, d.y))
-        if nn.z < 0:
-            nn = -nn
-        r = _interp(table, s)[0]
-        h = fh * (1 - 0.55 * s)
-        path = [p + nn * (r * 0.92 + h * u) + d * (h * 0.9 * u * u) + Xo * (r * flat * 0.1) for u in [q / 5 for q in range(6)]]
-        tube(S, path, lambda i, t, a: (0.010, 0.03 * (1 - t) ** 0.8 + 0.003), n=6, ref=Xo)
-    # legs and claws: smooth Bezier spline embedded in the body flank (no protruding shoulder box/ball)
-    legs = val(dr["legs"]["anchors_t"])
-    poses = val(dr["legs"]["pose"])
+        s = 0.05 + 0.92 * k / max(1, fn - 1)
+        i0 = min(len(pts) - 1, int(s * (len(pts) - 1)))
+        p = pts[i0]
+        r_body = _interp(table, s)[0]
+        h = fh * (1.0 - 0.55 * s)
+        fpath = [p + Vector((0.0, h * 0.9 * u * u, r_body * 0.85 + h * u)) for u in [q / 5 for q in range(6)]]
+        tube(S, fpath, lambda i, t, a: (0.010, 0.026 * (1 - t * 0.85) + 0.003), n=6, ref=Xo)
+
+    # --- 4 legs placed symmetrically on +-X (front pair + rear pair), 5 claws gripping slab/clouds
+    legs_t = val(dr["legs"]["anchors_t"])
     claws = val(dr["legs"]["claws_per_foot"])
-    for idx, (ta, pose) in enumerate(zip(legs, poses)):
-        i = min(len(pts) - 1, int(ta * (len(pts) - 1)))
-        p = pts[i]
-        d = (pts[min(i + 5, len(pts) - 1)] - pts[max(i - 5, 0)]).normalized()
-        nn = Vector((0, -d.z, d.y))
-        if nn.z < 0:
-            nn = -nn
-        r = _interp(table, ta)[0]
-        shoulder = Vector((face_x + 0.005, p.y, p.z)) - Vector((0, nn.y, nn.z)) * (r * 0.35)
-        if pose == "front_reach_whisker":
-            elbow = shoulder + (-d) * 0.16 + (-nn) * 0.08 + Xo * 0.025
-            foot = shoulder + (-d) * 0.34 + nn * 0.08 + Xo * 0.025
-        elif pose == "rear_tucked":
-            elbow = shoulder + d * 0.16 + (-nn) * 0.12 + Xo * 0.02
-            foot = shoulder + d * 0.32 + (-nn) * 0.04 + Xo * 0.015
-        else:
-            elbow = shoulder + (-nn) * 0.12 + d * (0.07 if idx == 1 else -0.07) + Xo * 0.02
-            foot = shoulder + (-nn) * 0.21 + d * (0.17 if idx == 1 else -0.17) + Xo * 0.015
-        leg = [(1 - u) ** 2 * shoulder + 2 * (1 - u) * u * elbow + u ** 2 * foot for u in [q / 8 for q in range(9)]]
-        tube(S, leg, lambda i, t, a: (0.052 if t < 0.2 else 0.065 * (1 - 0.42 * t), 0.105 * (1 - 0.55 * t)), n=12, ref=Xo, caps=(True, True))
-        ellipsoid(S, foot, 0.036, 0.048, 0.034, n=10, m=7)
-        fdir = (foot - elbow).normalized()
-        side = Xo.cross(fdir).normalized()
-        for c in range(claws):
-            off = (c - (claws - 1) / 2) * 0.015
-            f0 = foot + side * off + fdir * 0.02
-            claw = [f0 + fdir * (0.062 * k / 4) + nn * (0.012 * (k / 4) ** 2) * (1 if pose != 'mid_brace' else -1) for k in range(5)]
-            tube(S, claw, lambda i, t, a: 0.011 * (1 - 0.88 * t) + 0.0015, n=5)
-    # clouds at high bends (3 lobes) and waves along the lower edge
-    pts_arr = pts
+    for pair_idx, ta in enumerate((legs_t[0], legs_t[2])):
+        i0 = min(len(pts) - 1, int(ta * (len(pts) - 1)))
+        p = pts[i0]
+        r_body = _interp(table, ta)[0]
+        for sgn in (1, -1):
+            hip = Vector((p.x + sgn * r_body * 0.45, p.y, p.z - r_body * 0.15))
+            if pair_idx == 0:
+                # Front leg emerges from first trough, bends forward to grip the slab/cloud
+                knee = Vector((sgn * (t_ / 2 + 0.05), p.y - 0.16, p.z - 0.02))
+                foot = Vector((sgn * (t_ / 2 + 0.02), p.y - 0.34, fr.nosing(p.y - 0.34) + 0.14))
+            else:
+                knee = Vector((sgn * (t_ / 2 + 0.04), p.y + 0.08, p.z - r_body * 0.65))
+                foot = Vector((sgn * (t_ / 2 + 0.02), p.y + 0.24, fr.nosing(p.y + 0.24) + 0.16))
+            leg_pts = [(1 - u) ** 2 * hip + 2 * (1 - u) * u * knee + u ** 2 * foot for u in [q / 10 for q in range(11)]]
+            tube(S, leg_pts, lambda i, t, a: (0.080 * (1 - 0.45 * t), 0.110 * (1 - 0.48 * t)), n=12, ref=Xo, caps=(True, True))
+            ellipsoid(S, foot, 0.040, 0.052, 0.042, n=10, m=7)
+            fdir = Vector((0.0, -1.0 if pair_idx == 0 else 1.0, -0.35)).normalized()
+            for c in range(claws):
+                off = (c - (claws - 1) / 2) * 0.020
+                f0 = foot + Vector((0.0, off * 0.5, off)) + fdir * 0.02
+                claw = [f0 + fdir * (0.075 * k / 4) + Vector((-sgn * 0.02 * (k / 4), 0.0, -0.02 * (k / 4) ** 2)) for k in range(5)]
+                tube(S, claw, lambda i, t, a: 0.013 * (1 - 0.85 * t) + 0.002, n=6)
+
+    # --- Clouds & Waves carved on BOTH +-t/2 slab faces (U-01, U-03)
     nl = val(dr["clouds"]["lobes_per_cloud"])
-    for s in [(2 * k + 1) / (2 * val(dr["bends"])) for k in range(val(dr["bends"]))]:
-        i = min(len(pts) - 1, int(s * (len(pts) - 1)))
-        if lat[i] > 0.01:  # peak toward the top edge
-            p = pts[i]
-            d = (pts[min(i + 5, len(pts) - 1)] - pts[max(i - 5, 0)]).normalized()
-            nn = Vector((0, -d.z, d.y))
-            if nn.z < 0:
-                nn = -nn
-            room = fr.top(p.y) - p.z
-            for k in range(nl):
-                ang = math.radians(35 + 40 * k)
-                cdir = d * math.cos(ang) + nn * math.sin(ang)
-                c = Vector((0, p.y, p.z)) + cdir * (0.11 + 0.05 * k)
-                rr = min(0.065 - 0.012 * k, max(0.02, room * 0.45))
-                sp = spiral((c.y, c.z), rr, 1.25, (d.y, d.z), (nn.y, nn.z), face_x + 0.01, start_angle=ang, n=24)
-                tube(S, sp, lambda i, t, a: (0.012, 0.016 * (1 - 0.6 * t) + 0.003), n=6, ref=Xo)
     nw = val(dr["waves"]["count"])
-    # continuous wave band along the lower edge (water the dragon crawls on) with a curl per crest
-    wave_pts = []
-    y0w, y1w = 0.35, 4.55
-    for q in range(160):
-        u = q / 159
-        y = y0w + (y1w - y0w) * u
-        wave_pts.append(Vector((face_x + 0.005, y, fr.nosing(y) + 0.09 + 0.045 * math.sin(u * math.tau * nw))))
-    tube(S, wave_pts, lambda i, t, a: (0.012, 0.026), n=8, ref=Xo)
-    for k in range(nw):
-        y = y0w + (y1w - y0w) * (k + 0.25) / nw
-        z = fr.nosing(y) + 0.09 + 0.045 + 0.02
-        sp = spiral((y, z + 0.05), 0.075, 1.2, (1, 0), (0, 1), face_x + 0.005, start_angle=-math.pi / 2, n=26)
-        tube(S, sp, lambda i, t, a: (0.012, 0.020 * (1 - 0.6 * t) + 0.004), n=6, ref=Xo)
-    d_ax = Vector((0, 1, fr.slope)).normalized()
-    head_tip = origin + F * hl
-    info = {"spine_extent_y": (pts[-1].y - pts[0].y), "bends": count_bends(lat), "frame": fr,
-            "head_tip": head_tip, "tail_tip": pts[-1], "axis": d_ax,
-            "dragon_length_measured": abs((pts[-1] - head_tip).dot(d_ax))}
+    for sgn in (1, -1):
+        fx = sgn * (t_ / 2 + 0.006)
+        # 3-lobe cloud clusters under each hump
+        for c_k in range(0, bends, 2):
+            s_peak = (2 * c_k + 1) / (2 * bends)
+            i0 = min(len(pts) - 1, int(s_peak * (len(pts) - 1)))
+            py = pts[i0].y
+            base_z = fr.nosing(py) + 0.16
+            for k in range(nl):
+                ang = math.radians(30 + 45 * k)
+                cy = py + (k - 1) * 0.13
+                cz = base_z + 0.11 * (1 - abs(k - 1) * 0.5)
+                sp = spiral((cy, cz), 0.085 - 0.012 * k, 1.35, (1, 0), (0, 1), fx, start_angle=ang, n=24)
+                tube(S, sp, lambda i, t, a: (0.016, 0.022 * (1 - 0.55 * t) + 0.004), n=6, ref=Xo)
+        # Continuous wave band + spirals along stair nosing on both sides
+        wave_pts = []
+        y0w, y1w = 0.25, fr.L - 0.25
+        for q in range(160):
+            u = q / 159
+            y = y0w + (y1w - y0w) * u
+            wave_pts.append(Vector((fx, y, fr.nosing(y) + 0.09 + 0.045 * math.sin(u * math.tau * nw))))
+        tube(S, wave_pts, lambda i, t, a: (0.014, 0.026), n=8, ref=Xo)
+        for k in range(nw):
+            y = y0w + (y1w - y0w) * (k + 0.3) / nw
+            z = fr.nosing(y) + 0.15
+            sp = spiral((y, z + 0.04), 0.070, 1.25, (1, 0), (0, 1), fx, start_angle=-math.pi / 2, n=24)
+            tube(S, sp, lambda i, t, a: (0.014, 0.020 * (1 - 0.55 * t) + 0.004), n=6, ref=Xo)
+
+    info = {
+        "bends": count_bends(disp),
+        "frame": fr,
+        "head_tip": head_tip,
+        "tail_tip": pts[-1],
+        "axis": d_ax,
+        "dragon_length_measured": abs((pts[-1] - head_tip).dot(d_ax)),
+    }
     return S, info
 
 
@@ -449,17 +544,14 @@ def long_van_relief(rp):
                    y_offset=val(st["run_total"]) - L)
     fx = t_ / 2
     S = Soup()
-    # two large carved panels with raised frames, dragon-cloud (long van) and lotus vine (hoa sen day)
     Xo = Vector((1, 0, 0))
     for p in range(val(lv["panels"])):
         y0 = 0.25 + p * (L - 0.5) / 2
         y1 = y0 + (L - 0.5) / 2 - 0.12
-        # raised beveled border rails around the panel
         for z_fn in (lambda yy: fr.nosing(yy) + 0.05, lambda yy: fr.top(yy) - 0.05):
             tube(S, [Vector((fx + 0.006, y0 + (y1 - y0) * k / 12, z_fn(y0 + (y1 - y0) * k / 12))) for k in range(13)], (0.014, 0.020), n=6, ref=Xo)
         for yy in (y0, y1):
             tube(S, [Vector((fx + 0.006, yy, fr.nosing(yy) + 0.05)), Vector((fx + 0.006, yy, fr.top(yy) - 0.05))], (0.014, 0.020), n=6, ref=Xo)
-        # main dragon-cloud (long van) diagonal S-curve
         path = []
         for q in range(120):
             u = q / 119
@@ -468,7 +560,6 @@ def long_van_relief(rp):
             z = fr.nosing(y) + 0.07 + band * (0.52 + 0.30 * math.sin(u * math.tau * 1.5 + p))
             path.append(Vector((fx + 0.012, y, z)))
         tube(S, path, lambda i, t, a: (0.018, 0.044 * (0.35 + 0.65 * math.sin(math.pi * t)) + 0.005), n=8, ref=Xo)
-        # intertwining lotus vine (hoa sen day)
         vine = []
         for q in range(100):
             u = q / 99
@@ -477,7 +568,6 @@ def long_van_relief(rp):
             z = fr.nosing(y) + 0.07 + band * (0.48 - 0.28 * math.sin(u * math.tau * 1.5 + p))
             vine.append(Vector((fx + 0.008, y, z)))
         tube(S, vine, lambda i, t, a: (0.010, 0.016), n=6, ref=Xo)
-        # 3-lobe large clouds + 1-lobe small clouds + lotus blossoms
         for c in range(val(lv["cloud_lobes_large"])):
             q = int(120 * (0.18 + 0.28 * c))
             py, pz = path[q].y, path[q].z
@@ -487,7 +577,6 @@ def long_van_relief(rp):
         q = int(120 * 0.86)
         sp = spiral((path[q].y, path[q].z + 0.05), 0.042, 1.2, (1, 0), (0, 1), fx + 0.015, n=18)
         tube(S, sp, lambda i, t, a: (0.010, 0.013 * (1 - 0.6 * t) + 0.003), n=6, ref=Xo)
-        # lotus flowers along the vine
         for f_u in (0.28, 0.70):
             qy = vine[int(99 * f_u)].y
             qz = vine[int(99 * f_u)].z
@@ -554,9 +643,7 @@ def build_all(collection, mats=None, profile=None):
     stone = mats.get("stone")
     trim = mats.get("stone_trim", stone)
     stats = {}
-    # dragon rail
-    fr_d = None
-    S, info = dragon_relief(rp)
+    S, info = dragon_round(rp)
     fr_d = info["frame"]
     relief = _soup_to_object(S, "DragonRail_relief", trim, smooth=True)
     sl = _bm_to_object(slab(fr_d, fr_d.t), "DragonRail_slab", stone)
@@ -567,7 +654,6 @@ def build_all(collection, mats=None, profile=None):
     stats["dragon_relief_tris"] = sum(len(p.vertices) - 2 for p in relief.data.polygons)
     stats["bends"] = info["bends"]
     stats["dragon_length"] = round(info["dragon_length_measured"], 4)
-    # long van rail
     S2, fr_l = long_van_relief(rp)
     relief2 = _soup_to_object(S2, "LongVanRail_relief", trim, smooth=True)
     sl2 = _bm_to_object(slab(fr_l, fr_l.t), "LongVanRail_slab", stone)

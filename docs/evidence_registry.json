@@ -240,6 +240,32 @@
     "note": "Danh sách ảnh ở docs/reference_links.md (R-01..R-17); chưa tải/chưa xem; giấy phép theo siêu dữ liệu Commons 2026-12-05; chỉ dùng làm tham chiếu thị giác.",
     "source": "https://commons.wikimedia.org/wiki/Category:The_set_of_steps_of_Kinh_Thien_Palace",
     "items": 17,
-    "status": "awaiting_user_selection"
+    "status": "user_photos_provided",
+    "user_photos": [
+      {
+        "id": "U-01",
+        "file": "docs/references/user_U01.jpg",
+        "provided": "2026-12-05",
+        "source": "do người dùng cung cấp (chưa rõ nguồn gốc ban đầu)",
+        "license": "unverified; chỉ dùng làm tham chiếu thị giác cục bộ (gitignore), không phân phối",
+        "notes": "Góc nghiêng 3/4 nhìn rõ tượng tròn rồng trên đỉnh thành, vồng cao sau gáy, bờm ~3 chùm, chân và cuộn mây/sóng. Giá đỡ kim loại cong dưới cằm là đồ bảo tồn hiện đại — LOẠI TRỪ khỏi phục dựng."
+      },
+      {
+        "id": "U-02",
+        "file": "docs/references/user_U02.jpg",
+        "provided": "2026-12-05",
+        "source": "do người dùng cung cấp (chưa rõ nguồn gốc ban đầu)",
+        "license": "unverified; chỉ dùng làm tham chiếu thị giác cục bộ (gitignore), không phân phối",
+        "notes": "Cận cảnh đầu rồng: mắt lồi tròn lớn, gờ mày dày, túm mày ngọn lửa, mũi sư tử hếch với thùy tròn, hàng xoắn ốc dọc môi trên và môi dưới, răng/nanh, bờm có rãnh song song."
+      },
+      {
+        "id": "U-03",
+        "file": "docs/references/user_U03.jpg",
+        "provided": "2026-12-05",
+        "source": "do người dùng cung cấp; có watermark Dân Việt (danviet.vn)",
+        "license": "ảnh báo chí có bản quyền — chỉ dùng làm tham chiếu thị giác cục bộ (gitignore), KHÔNG phân phối hay đưa vào asset",
+        "notes": "Toàn cảnh hai thành rồng lối giữa: đầu nhô ra trước chân thành gần ngang, cuộn xoắn đá đỡ cằm chạm đất (có thể không phải nguyên gốc), 7 vồng đứng dọc thành bậc, vây lưng chùm lưỡi trên đỉnh vồng."
+      }
+    ]
   }
 }

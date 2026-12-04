@@ -28,6 +28,7 @@ Ngày tra cứu: 2026-12-05. Nguồn chính: S10 (VASS, "Cấu trúc nền móng
 | Hạng mục | Scene (`imperial_architecture.py`) | Tư liệu | Nhận xét |
 |---|---|---|---|
 | Vảy thân rồng | ellipsoid "vảy" gắn dọc thân | thân **không có vảy** | **Mâu thuẫn trực tiếp.** Đây là lý do rồng giống "ống gắn hạt". |
+| Hình khối / vị trí | phù điêu mỏng trên mặt bên phiến | tượng tròn trên đỉnh thành | Bản sandbox đầu tiên đặt rồng làm phù điêu mỏng trên mặt +X nên sai hình thái cơ bản. |
 | Số khúc / dạng | 2 chu kỳ sin (~4 khúc), ống tròn đều | 7 khúc sin, thân mập thay đổi bán kính | Cần dựng lại đường xương sống 7 khúc. |
 | Chiều dài rồng | ~6,0 m (đường dẫn 36 đoạn) | 5,2 m | Lệch ~15%. |
 | Số bậc | 12 bậc (rise ≈ 0,26 m, run 0,48 m) | 11 bậc | Lệch 1 bậc. |
@@ -48,7 +49,17 @@ Ngày tra cứu: 2026-12-05. Nguồn chính: S10 (VASS, "Cấu trúc nền móng
 - Việc chỉnh bề rộng thềm ảnh hưởng bố cục mặt trước Kính Thiên; cần quyết định riêng (giữ bố cục hiện tại cho tới khi duyệt) để không phá master plan.
 - Chưa dùng ảnh hay bản dựng của nguồn nào làm asset khi chưa kiểm tra giấy phép.
 
-## 4. Việc còn mở
+## 4. Quan sát từ ảnh người dùng (mức B)
+
+Ngày 2026-12-05, người dùng cung cấp 3 ảnh hiện trạng (`U-01`, `U-02`, `U-03` trong `docs/references/`):
+- **Hình khối cơ bản:** Rồng là tượng tròn nằm **trên đỉnh thành bậc**, nhìn được từ cả hai mặt; thân dày gần bằng bề dày phiến (≈ 0,40 m).
+- **Nhịp uốn:** 7 khúc uốn theo **phương đứng** (các vồng nhô cao lên trên đỉnh thành; vồng đầu tiên sau gáy cao nhất; đáy khúc tì xuống đỉnh phiến), không phải uốn ngang trong mặt phẳng phiến.
+- **Đầu rồng:** Ở đầu dưới, nhô ra trước chân thành ≈ 0,7 m, gần nằm ngang, kích thước lớn (dài ≈ 0,95 m, cao ≈ 0,5 m, rộng ≈ 0,45 m), tâm đầu cao ≈ 0,85 m. Dưới cằm có cuộn xoắn đá chạm đất (`U-03`; có thể không phải nguyên gốc). Giá kim loại cong dưới cằm trong `U-01` là đồ hiện đại, bị loại trừ.
+- **Chi tiết đầu:** Mắt lồi tròn lớn dưới gờ mày dày; mũi sư tử hếch với thùy mũi tròn to ở đầu mõm; **hàng xoắn ốc chạy dọc môi trên và môi dưới**; sừng dài thẳng thon vuốt ngang ra sau; túm lông mày dạng ngọn lửa; bờm là các chùm lưỡi phẳng có rãnh song song vuốt lên và ra sau (khoảng 3 chùm ở gáy trong `U-01`); râu và cằm xoăn.
+- **Lưng, bụng, mặt phiến:** Đỉnh mỗi vồng lưng có chùm vây dạng lưỡi có rãnh; bụng có khoang song song; thân không vảy (khớp VASS). Hai mặt phiến chạm mây và sóng; chân có móng bám trên mặt phiến và hông thân.
+- **Diễn giải số đo "cao 2,7 m" (B):** Số đo 2,7 m của VASS là chiều cao thành bậc ở đầu trên (ngang mặt nền); phần phiến phía trên mép bậc mang dải đỡ để các đáy khúc rồng tì lên.
+
+## 5. Việc còn mở
 
 - Đọc hồ sơ Bảo vật quốc gia và trang gốc của Trung tâm Bảo tồn Di sản (script không truy cập được; cần mở bằng trình duyệt).
 - Thu thập ảnh chính diện/nghiêng/cận đầu có giấy phép rõ ràng.

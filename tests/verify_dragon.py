@@ -50,7 +50,7 @@ for lane in range(3):
     cnt = sum(1 for o in bpy.data.objects if o.name.startswith(f"step_{lane}_"))
     assert cnt == expected_steps, f"Lane {lane} has {cnt} steps, expected {expected_steps}"
 
-# 5. Relief bounding box checks: half-embedded on the +X face (never crosses slab centerline X=0), projects past +thickness/2
+# 5. Bounding box checks: DragonRail_relief is round sculpture centered at X~0 on top of the rail
 thickness = rp["dragon_rail"]["thickness"]["v"]
 dr_rel = bpy.data.objects["DragonRail_relief"]
 pts = [Vector(c) for c in dr_rel.bound_box]
@@ -58,10 +58,11 @@ min_x = min(p.x for p in pts)
 max_x = max(p.x for p in pts)
 min_y = min(p.y for p in pts)
 max_y = max(p.y for p in pts)
-assert min_x >= 0.0 and max_x > thickness / 2 + 0.05, (
-    f"DragonRail_relief X bounds [{min_x:.4f}, {max_x:.4f}] invalid for slab [-{thickness/2:.2f}, +{thickness/2:.2f}]"
-)
-assert min_y >= -0.35 and max_y <= 5.3, f"DragonRail_relief Y bounds ({min_y:.3f}, {max_y:.3f}) out of expected range"
+max_z = max(p.z for p in pts)
+assert max(abs(min_x), abs(max_x)) <= 0.45, f"DragonRail_relief |x| exceeds 0.45: [{min_x:.4f}, {max_x:.4f}]"
+assert abs(min_x + max_x) <= 0.06, f"DragonRail_relief X asymmetric: min_x={min_x:.4f}, max_x={max_x:.4f}"
+assert min_y >= -1.2 and max_y <= 5.3, f"DragonRail_relief Y bounds ({min_y:.3f}, {max_y:.3f}) out of [-1.2, 5.3]"
+assert max_z <= 3.5, f"DragonRail_relief max_z={max_z:.3f} > 3.5"
 
 lv_thickness = rp["long_van_rail"]["thickness"]["v"]
 lv_rel = bpy.data.objects["LongVanRail_relief"]
@@ -87,5 +88,5 @@ assert non_manifold == 0, f"DragonRail_slab has {non_manifold} non-manifold edge
 
 print(
     f"VERIFIED dragon: tris={dragon_tris} deg={deg} steps={expected_steps}x3 "
-    f"Y=[{min_y:.3f}, {max_y:.3f}] min_x={min_x:.3f} slab_non_manifold={non_manifold}"
+    f"X=[{min_x:.3f}, {max_x:.3f}] Y=[{min_y:.3f}, {max_y:.3f}] max_z={max_z:.3f} slab_non_manifold={non_manifold}"
 )

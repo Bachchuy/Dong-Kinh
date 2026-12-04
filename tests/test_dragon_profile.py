@@ -49,12 +49,18 @@ class DragonProfile(unittest.TestCase):
 
     def test_dragon_numbers(self):
         dr = self.p["dragon_rail"]
+        self.assertEqual(v(dr["form"]), "round_on_top")
         self.assertAlmostEqual(v(dr["base_length"]), 5.08, places=2)
         self.assertAlmostEqual(v(dr["thickness"]), 0.44, places=2)
         self.assertAlmostEqual(v(dr["dragon_length"]), 5.2, places=2)
         self.assertEqual(v(dr["bends"]), 7)
         self.assertIs(v(dr["scales"]), False)  # S10: the body has no scales
+        self.assertAlmostEqual(v(dr["body_flatten_out"]), 1.0, places=2)
         self.assertEqual(v(dr["head"]["tusks"]), 2)
+        self.assertEqual(v(dr["head"]["lip_curls_per_side"]), 7)
+        self.assertEqual(v(dr["mane"]["plumes"]), 3)
+        self.assertEqual(v(dr["mane"]["blades_per_plume"]), 6)
+        self.assertEqual(v(dr["dorsal_plume_blades"]), 5)
         self.assertEqual(v(dr["legs"]["count"]), 4)
         self.assertEqual(v(dr["legs"]["claws_per_foot"]), 5)
         self.assertEqual(v(dr["clouds"]["lobes_per_cloud"]), 3)
