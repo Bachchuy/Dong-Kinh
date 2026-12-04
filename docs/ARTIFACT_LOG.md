@@ -9,7 +9,7 @@ Ngày đo: 2026-12-05. Công cụ: [diagnostics.py](file:///d:/code/DongKinh1490
 | **Mái nhìn xa nhiễu** | **Đã tái hiện & đo** | `work/diagnostics/crop_1920_1.png` (`hf_energy = 0,228829`) vs `crop_1920_64.png` (`hf_energy = 0,046746`); ở `overview` **75/75 công trình** có bước sống ngói `< 2 px` ở 1600×900 (`kinh_thien = 0,883 px`) và **71/75** ở 1920×1080. | **Moiré / aliasing hình học dưới mức pixel** do hàng sống ngói dày (`0,38 m` ở Kính Thiên, `0,55 m` ở công trình khác) vi phạm giới hạn Nyquist. Vệt sóng biến mất hoàn toàn khi tăng `taa_render_samples` từ `1` lên `64`. | Thêm LOD mái cho góc xa: giữ hình học thật ở cự ly gần, chuyển sang mái phẳng + normal/roughness map đã lọc mip cho `overview`/cự ly xa (cần thêm UV). |
 | **Vệt trên viewport** | **Chưa tái hiện** (đã đo nguy cơ hình học) | Không tái hiện được ở chế độ headless (`-b` không có viewport OpenGL). Tuy nhiên đã đo được **738 cặp `same_facing`** và **11.698 cặp `near_coplanar`** (`min Δd = 0,002567 m`), trong khi `depth_resolution` ước lượng (chuẩn 24-bit) ở `overview` là `0,111 m` tại Kính Thiên và `0,281 m` ở biên xa (`clip_start = 0,35 m`, `clip_end = 1500 m`, tỉ lệ `4285,71:1`). | Có thể do z-fighting giữa các cặp đồng phẳng (`same_facing` ở Kính Thiên `418` cặp, `world` `153`, Đoan Môn `87`) hoặc khoảng tách lớp Z (`3–25 mm`) nhỏ hơn bước lượng tử depth ở cự ly xa; cũng có thể do shadow bias hoặc overlay. | 1) Tăng `clip_start` cho `overview` (ví dụ `5–10 m`) để giảm tỉ lệ clip; 2) Loại bỏ các cặp `same_facing` và thay các lớp sân/đường offset Z nhỏ bằng mặt phẳng phân vùng; 3) Bạn chụp ảnh viewport (tắt overlay) ở chế độ Solid và Material để đối chứng. |
 | **Viewport tối** | **Chưa tái hiện** | Không tái hiện được ở chế độ headless (`-b` không mở giao diện Viewport 3D). | Thiết lập studio lighting / cavity / color management trong viewport hoặc hướng nhìn ngược sáng. | Đề nghị bạn chụp screenshot viewport ở chế độ Solid và Material (tắt overlay) để kiểm tra trước khi chỉnh đèn hoặc shading viewport. |
-| **Đồ đồng có phần rời bất hợp lý** | **Chưa đo** (ngoài phạm vi R4) | Chưa kiểm tra trong đợt chẩn đoán R4 (chỉ chạy đo coplanar chung trên `Ceremonial_*`). | Thuộc hạng mục hình khối chi tiết kiến trúc/nghi trượng (ROADMAP R5). | Xử lý riêng ở pha **R5** (nối chân/đế, tạo lòng lư hương, kiểm tra va chạm). |
+| **Đồ đồng có phần rời bất hợp lý** | **Đã sửa (R5-A)** | `tests/verify_realism.py`: `64` ray checks (`4` lư ở `(±11, -12/32)` trúng lòng `1,05 < z < 1,25`; `2` điểm `(±11, -14)` không còn nắp nổi `z < 0,35`); `0` degenerate faces; kiểm tra ảnh cận cảnh `censer_r5a.png`. | Do hai khối code dựng lệch nhau trong `thang_long_scene.py`: thân `timber` ở `y = -12` (đế hở `1 cm`), nắp `bronze` ở `y = -14` nên lơ lửng cách `2 m`. | Đã thay bằng `censer()` liền khối (lư ba chân có lòng và tro, giả định C). |
 | **Sân và ngoại thành thiếu chi tiết** | **Chưa đo** (ngoài phạm vi R4) | Chưa kiểm tra trong đợt R4. | Bố cục mặt đất, cây cối và khu dân cư đơn giản ở baseline (ROADMAP R6). | Xử lý ở pha **R6** (cảnh quan Bắc Bộ, instancing theo seed). |
 | **Thềm rồng giống ống gắn hạt** | **Tạm hoãn** | Theo yêu cầu của người dùng ngày 2026-12-05 (sandbox R2 giữ tại commit `6997003`, chưa tích hợp P5). | — | Tiếp tục R2/R3 khi bạn quyết định quay lại phần rồng. |
 
@@ -120,4 +120,14 @@ Chạy `python build.py --diagnose --no-crops` sau khi tích hợp thềm VASS (
 - `Prototype_LongVanRail`: `6.870` faces, `same_facing = 3`, `opposite_facing = 16`, `near_coplanar = 15` (`min Δd = 0,002031 m`).
 - Tổng toàn scene: `same_facing = 498` (R4-B là `253`; phần tăng `245` đến hoàn toàn từ hai prototype R2), `opposite_facing = 2.216`, `near_coplanar = 14.507`, `min_near_coplanar_delta_d_m = 0,002001 m`.
 - Các nhóm kiến trúc khác (`Prototype_doan_mon` `28`, `Prototype_south_city_gate` `4`, `world` `153`) giữ nguyên như R4-B.
+
+## 6. Sau R5-A (2026-12-05)
+
+Chạy `python build.py --diagnose --no-crops` sau khi thay đồ đồng rời/thân gỗ bằng 4 đỉnh đồng ba chân liền khối (`censer()`, giả định C):
+
+- Tổng thời gian quét coplanar (`36` nhóm): `88,388 s`.
+- `degenerate_faces`: **`0`**.
+- Nhóm `world`: `121.004` faces, `same_facing = 153` (không đổi), `opposite_facing = 622` (giảm từ `626`), `near_coplanar = 9.441` (không đổi).
+- Tổng toàn scene: `same_facing = 498` (không đổi), `opposite_facing = 2.212` (giảm từ `2.216`), `near_coplanar = 14.507` (không đổi), `min_near_coplanar_delta_d_m = 0,002001 m`.
+- Kiểm định `tests/verify_realism.py`: `64` ray checks đạt (bao gồm `4` tia trúng lòng tro lư tại `(±11, -12/32)` và `2` tia xác nhận `(±11, -14)` sạch ở `z < 0,35`).
 

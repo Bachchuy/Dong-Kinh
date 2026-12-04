@@ -89,11 +89,6 @@ for sign in (-1,1):
         g.box("stone",x,yy,1.32,.51,.51,.45)
         g.box("stone_trim",x,yy,1.77,.75,.75,.24,top=.55)
         g.cylinder("stone_trim",x,yy,2.01,.08,.14,n=8)
-    for yy in (-12,32):
-        x=sign*11
-        g.box("stone_trim",x,yy,.08,1.5,1.5,.22)
-        g.cylinder("timber",x,yy,.30,.50,.65,.77,n=18)
-        g.cylinder("gold_rib",x,yy,.95,.77,.12,n=18)
 g.finish("Ground",zones["Terrain"])
 g=Geometry(mats)
 for k in ("outer_wall","precinct"):
@@ -216,6 +211,31 @@ for sign in (-1,1):
                 x=sign*(12+col*2.3);y=-42-group*23-row*2.5
                 ob=instance("Courtier_%s_%d_%d_%d"%(sign,group,row,col),("courtier",cloth),lambda g,cloth=cloth:person(g,cloth),(x,y),rng.uniform(-2,2),"Ritual")
                 ob.location.z=.09
+def lathe(g,k,x,y,prof,n=24):
+    # Closed surface of revolution; prof runs bottom-centre -> outside -> rim -> inside -> inner-floor centre, r==0 only at the ends.
+    verts=[];rings=[]
+    for r,z in prof:
+        if r<1e-9:rings.append([len(verts)]);verts.append((x,y,z))
+        else:
+            rings.append(list(range(len(verts),len(verts)+n)))
+            verts.extend((x+r*math.cos(i*math.tau/n),y+r*math.sin(i*math.tau/n),z) for i in range(n))
+    faces=[]
+    for a,b in zip(rings,rings[1:]):
+        if len(a)==1:faces+=[(a[0],b[(i+1)%n],b[i]) for i in range(n)]
+        elif len(b)==1:faces+=[(a[i],a[(i+1)%n],b[0]) for i in range(n)]
+        else:faces+=[(a[i],a[(i+1)%n],b[(i+1)%n],b[i]) for i in range(n)]
+    g.poly(k,verts,faces)
+def censer(g,x,y):
+    # Interpretive bronze tripod censer (evidence C): one connected piece on an embedded plinth, hollow bowl with an ash bed.
+    g.box("stone_trim",x,y,.05,1.7,1.7,.25)
+    lathe(g,"bronze",x,y,[(0,.50),(.38,.50),(.60,.60),(.74,.80),(.78,1.00),(.74,1.18),(.68,1.28),(.70,1.34),(.82,1.38),(.82,1.44),(.72,1.44),(.64,1.34),(.66,1.22),(.62,1.12),(0,1.12)])
+    g.ellipsoid("soil",x,y,1.13,.60,.60,.045,n=24,m=6)
+    for a in (90,210,330):
+        lx=x+.46*math.cos(math.radians(a));ly=y+.46*math.sin(math.radians(a))
+        g.cylinder("bronze",lx,ly,.28,.10,.32,.075,n=10)
+        g.ellipsoid("bronze",lx,ly,.33,.13,.13,.06,n=10,m=5)
+    for sx in (-1,1):
+        g.tube("bronze",[(x+sx*.77,y-.20,1.40),(x+sx*.79,y-.20,1.66),(x+sx*.79,y+.20,1.66),(x+sx*.77,y+.20,1.40)],.04,n=8)
 g=Geometry(mats)
 for sign in (-1,1):
     for y in (-134,-111,-88,-65,-42,-19):
@@ -227,11 +247,8 @@ for sign in (-1,1):
         verts=[(x+sign*u,y+.12*math.sin(u*3+v*2),5.55-v) for v in (0,.35,.70,1.05,1.4,1.75,2.10) for u in (0,.25,.50,.75,1.0,1.25,1.5)]
         g.poly("cloth_red",verts,[(i,i+1,i+8,i+7) for j in range(6) for k in range(6) for i in [j*7+k]])
         g.tube("flag_gold",[verts[j*7+6] for j in range(7)],.028)
-    for y in (-14,32):
-        x=sign*11
-        g.cylinder("bronze",x,y,1.07,.76,.18,.64,n=24)
-        for dx in (-.56,.56):
-            g.tube("bronze",[(x+dx,y,.98),(x+dx*1.45,y,1.29),(x+dx,y,1.40)],.085,n=8)
+    for y in (-12,32):
+        censer(g,sign*11,y)
 g.finish("Ceremonial_flags_and_bronzes",zones["Ritual"])
 # Lights and three named cameras.
 world=bpy.data.worlds.new("Daylight");s.world=world;world.use_nodes=True

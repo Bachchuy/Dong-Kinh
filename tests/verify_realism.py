@@ -25,6 +25,15 @@ for j in range(5):
         hit,*_=s.ray_cast(dg,Vector((x,y-gate["depth"]/2-1,z)),Vector((0,1,0)),distance=gate["depth"]+2)
         assert not hit,(j,z)
         checks+=1
+# Bronze censers: ray from above stops on the ash bed below the rim (hollow bowl); nothing floats at the old detached-lid spot y=-14.
+for x in (-11,11):
+    for y in (-12,32):
+        hit,loc,*_=s.ray_cast(dg,Vector((x,y,3)),Vector((0,0,-1)),distance=3.5)
+        assert hit and 1.05<loc.z<1.25,(x,y,loc)
+        checks+=1
+    hit,loc,*_=s.ray_cast(dg,Vector((x,-14,3)),Vector((0,0,-1)),distance=3.5)
+    assert hit and loc.z<.35,(x,loc)
+    checks+=1
 # Verify intentional scene dimensions and all render files.
 assert sum(o.name.startswith("Courtier_") for o in s.objects)==90
 import struct
