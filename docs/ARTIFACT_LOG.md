@@ -142,3 +142,12 @@ Chạy `python build.py --diagnose --no-crops` sau khi nghiêng từng lưỡi b
 - Tổng toàn scene: `same_facing = 277` (giảm từ `498`), `opposite_facing = 2.184` (giảm từ `2.212`), `near_coplanar = 12.624` (giảm từ `14.507`).
 - Viewport: `s.eevee.taa_samples = 64`, `s.eevee.taa_render_samples = 64` (kiểm chứng trên canonical blend: `CHK 64 64`). Ảnh viewport Solid + màu vật liệu ngày 2026-12-05 từ người dùng không thấy tối hay vệt rõ; AA của chế độ Solid thuộc `Preferences → Viewport → Anti-Aliasing`.
 
+## 8. Sau R5-B1 (2026-12-05)
+
+Chạy `python build.py --diagnose --no-crops` sau khi áp dụng mặt bằng VASS `54,37 × 27,3 m`, lưới cột `9×5` không đều, chân tảng vuông + trống tròn, vách đặt trên hàng cột thứ 2 và lùi lan can:
+
+- Tổng thời gian quét coplanar (`36` nhóm): `50,333 s`.
+- `degenerate_faces`: **`0`**.
+- `Prototype_kinh_thien`: `124.500` faces (giảm `3.936` faces; tổng scene `543.796` faces cũng giảm đúng `3.936` faces, xác nhận 74 công trình khác giữ nguyên hình học), `same_facing = 72` (tăng 4 so với `68`), `opposite_facing = 284` (giảm từ `309`), `near_coplanar = 1.027`.
+- Tổng toàn scene: `same_facing = 281` (tăng 4 từ `277`), `opposite_facing = 2.159` (giảm từ `2.184`), `near_coplanar = 12.656` (từ `12.624`).
+

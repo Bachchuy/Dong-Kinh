@@ -97,7 +97,7 @@ class RoofBuilder:
 
 class PalaceBuilder:
     def __init__(self,g):self.g=g
-    def build(self,w,d,bays,roof,base,h,tiers=1,open_gallery=False,royal=False,depth_bays=None,stair=None):
+    def build(self,w,d,bays,roof,base,h,tiers=1,open_gallery=False,royal=False,depth_bays=None,stair=None,bay_x=None,bay_y=None):
         g=self.g; b=base; span=w*.83; dep=d*.75; r=max(.13,min(.52,h*.055))
         g.box("stone",0,0,0,w,d,b,top=.97);g.box("stone_trim",0,0,b-.14,w*1.015,d*1.015,.145)
         if not open_gallery:
@@ -125,19 +125,32 @@ class PalaceBuilder:
                             t=(j+.5)/n;x=x0+(x1-x0)*t;y=y0+(y1-y0)*t
                             g.box("stone",x,y,b+.20,L/n-.36 if along else .23,.23 if along else L/n-.36,.48)
                             g.box("stone_trim",x,y,b+.68,L/n if along else .32,.32 if along else L/n,.14)
+                rx=w/2-.45 if bay_x else w*.47; ry=d/2-.45 if bay_y else d*.46
                 for sx in (-1,1):
-                    rail(sx*w*.47,-d*.46,sx*w*.47,d*.46)
-                    rail(sx*w*.47,-d*.46,sx*(stair_half+.4),-d*.46)
-                rail(-w*.47,d*.46,w*.47,d*.46)
+                    rail(sx*rx,-ry,sx*rx,ry)
+                    rail(sx*rx,-ry,sx*(stair_half+.4),-ry)
+                rail(-rx,ry,rx,ry)
             else:
                 for i in range(4):
                     hh=b*(i+1)/4
                     g.box("stone_trim",0,-d/2-(4-i)*.42,0,w*.31,.46,hh)
-        xs=[span*(-.5+j/bays) for j in range(bays+1)]
-        ys=[dep*(-.5+j/(depth_bays or 3)) for j in range((depth_bays or 3)+1)]
-        coords={(x,y) for x in xs for y in (ys[0],ys[-1])}|{(x,y) for x in (xs[0],xs[-1]) for y in ys}
+        if bay_x:
+            assert len(bay_x)==bays and sum(bay_x)<w,(len(bay_x),sum(bay_x),w)
+            xs=[-sum(bay_x)/2+sum(bay_x[:j]) for j in range(bays+1)];span=xs[-1]-xs[0]
+        else:xs=[span*(-.5+j/bays) for j in range(bays+1)]
+        if bay_y:
+            assert len(bay_y)==(depth_bays or 3) and sum(bay_y)<d,(len(bay_y),sum(bay_y),d)
+            ys=[-sum(bay_y)/2+sum(bay_y[:j]) for j in range(len(bay_y)+1)];dep=ys[-1]-ys[0]
+        else:ys=[dep*(-.5+j/(depth_bays or 3)) for j in range((depth_bays or 3)+1)]
+        grid=bool(bay_x and bay_y)
+        coords={(x,y) for x in xs for y in ((ys[0],ys[1],ys[-2],ys[-1]) if grid else (ys[0],ys[-1]))}|{(x,y) for x in ((xs[0],xs[1],xs[-2],xs[-1]) if grid else (xs[0],xs[-1])) for y in ys}
+        bw=span+r*1.5 if grid else w*.91; bd=dep+r*1.5 if grid else d*.84
         for x,y in coords:
-            g.cylinder("stone_trim",x,y,b,r*1.5,.18,n=12)
+            if grid:
+                # Square stone base with a low round drum (B/C: Thang Long excavated bases; form for 1490 not confirmed).
+                g.box("stone_trim",x,y,b-.06,r*3.0,r*3.0,.20)
+                g.cylinder("stone_trim",x,y,b+.12,r*1.38,.12,r*1.12,n=16)
+            else:g.cylinder("stone_trim",x,y,b,r*1.5,.18,n=12)
             g.cylinder("lacquer",x,y,b+.18,r,h-.30,r*.84,n=16)
             g.cylinder("timber",x,y,b+h-.17,r*1.23,.17,n=12)
             # Stacked timber bracket arms, stepped cantilever.
@@ -152,18 +165,18 @@ class PalaceBuilder:
                     g.box("lacquer",x,y,zz+.04,r*.90,r*(3.5+j*.9),.17)
                     for sign in (-1,1):
                         g.box("gold_rib",x+sign*r*(1.25+j*.35),y,zz+.13,r*.67,r*.95,.12)
-                g.cylinder("stone_trim",x,y,b+.17,r*1.22,.07,n=16)
+                if not grid:g.cylinder("stone_trim",x,y,b+.17,r*1.22,.07,n=16)
             for y in (ys[0],ys[-1]):
-                g.box("timber",0,y,b+h-.56,w*.91,r*1.8,.13)
+                g.box("timber",0,y,b+h-.56,bw,r*1.8,.13)
                 for j in range(bays*5+1):
                     x=span*(-.5+j/(bays*5))
                     g.box("lacquer",x,y,b+h+.28,.16,.85,.14)
-        for y in (ys[0],ys[-1]):g.box("lacquer",0,y,b+h-.13,w*.91,r*1.5,.38)
-        for x in (xs[0],xs[-1]):g.box("lacquer",x,0,b+h-.13,r*1.5,d*.84,.38)
+        for y in (ys[0],ys[-1]):g.box("lacquer",0,y,b+h-.13,bw,r*1.5,.38)
+        for x in (xs[0],xs[-1]):g.box("lacquer",x,0,b+h-.13,r*1.5,bd,.38)
         if not open_gallery:
-            g.box("darkwood",0,0,b,w*.72,d*.57,h*.90)
-            for y in (-d*.292,d*.292):
-                for x0,x1 in zip(xs,xs[1:]):
+            g.box("darkwood",0,0,b,(xs[-2]-xs[1])-.6 if grid else w*.72,(ys[-2]-ys[1])-.6 if grid else d*.57,h*.90)
+            for y in ((ys[1],ys[-2]) if grid else (-d*.292,d*.292)):
+                for x0,x1 in (zip(xs[1:-2],xs[2:-1]) if grid else zip(xs,xs[1:])):
                     x=(x0+x1)/2; ww=(x1-x0)*.88
                     for sign in (-1,1):
                         px=x+sign*ww*.245
@@ -181,12 +194,12 @@ class PalaceBuilder:
                             g.box("gold_rib",x,y+sy*.20,b+h*(.56+j*.065)+.015,ww*.79,.07,.045)
                         g.box("lacquer",x,y+sy*.19,b+h*.41,ww*.86,.09,.13)
             if royal:
-                for sx in (-1,1):
-                    for y0,y1 in zip(ys,ys[1:]):
+                for sxv in ((xs[1],xs[-2]) if grid else (-w*.362,w*.362)):
+                    for y0,y1 in (zip(ys[1:-2],ys[2:-1]) if grid else zip(ys,ys[1:])):
                         yy=(y0+y1)/2
-                        g.box("lacquer",sx*w*.362,yy,b+.18,.20,(y1-y0)*.86,h*.71)
+                        g.box("lacquer",sxv,yy,b+.18,.20,(y1-y0)*.86,h*.71)
                         for j in range(4):
-                            g.box("timber",sx*w*.365,yy+(j-1.5)*(y1-y0)*.16,b+h*.36,.12,.07,h*.29)
+                            g.box("timber",sxv+math.copysign(.003*w,sxv),yy+(j-1.5)*(y1-y0)*.16,b+h*.36,.12,.07,h*.29)
         roofb=RoofBuilder(g);e=b+h+.43
         roofb.build(w*1.07,d*1.10,e,h*(.39 if royal else .51),roof,upper=tiers==1,detail=2 if royal else 1)
         if tiers==2:

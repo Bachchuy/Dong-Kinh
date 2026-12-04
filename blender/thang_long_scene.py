@@ -99,7 +99,7 @@ for b in plan["buildings"]:
     k=tuple(b[n] for n in ("width","depth","bays","roof","base","height","tiers"))
     royal=b["id"]=="kinh_thien"
     key=("hall",k,royal)
-    instance(b["id"],key,lambda g,b=b,royal=royal:PalaceBuilder(g).build(b["width"],b["depth"],b["bays"],b["roof"],b["base"],b["height"],b["tiers"],royal=royal,depth_bays=5 if royal else 3,stair=stair if royal else None),b["xy"],b["rotation"],b["zone"].capitalize())
+    instance(b["id"],key,lambda g,b=b,royal=royal:PalaceBuilder(g).build(b["width"],b["depth"],b["bays"],b["roof"],b["base"],b["height"],b["tiers"],royal=royal,depth_bays=5 if royal else 3,stair=stair if royal else None,bay_x=b.get("bay_widths"),bay_y=b.get("bay_depths")),b["xy"],b["rotation"],b["zone"].capitalize())
 # Kinh Thien hero stair rails (R2 prototypes): dragon rails between lanes, long-van rails outside.
 kt=next(b for b in plan["buildings"] if b["id"]=="kinh_thien")
 assert kt["rotation"]==0 and abs(kt["base"]-V(rp["stair"]["platform_height"]))<1e-6,(kt["rotation"],kt["base"])

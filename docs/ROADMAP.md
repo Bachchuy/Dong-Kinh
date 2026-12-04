@@ -46,7 +46,7 @@ Tạo blender/diagnostics.py và docs/ARTIFACT_LOG.md.
 Gate: không sọc dễ thấy ở overview và crop roof, không clipping bất thường ở camera cận, screenshot/PNG near/far đối chứng; lỗi chưa tái hiện ghi rõ. Kiểm tra 6 mặt suy biến cũ không tái xuất hiện.
 
 ## R5 — Hero architecture & vật liệu (P1)
-Kính Thiên: nền/thềm, mặt đứng chín gian theo giả thuyết, cột có chân tảng, cửa gỗ, bộ đấu củng có truyền lực hợp lý, mái có chiều dày và đầu đao/đầu ngói. Tránh tỷ lệ phóng đại và trang trí vô căn cứ. Đoan Môn: xác minh phân kỳ niên đại, 5 cửa là giả thuyết nếu chưa xác nhận năm 1490; thiết kế lầu riêng. Đồ đồng: sửa vật thể rời, chân/đế, hình khối lư hương có lòng; kiểm tra đối xứng và va chạm.
+Kính Thiên: nền/thềm, mặt đứng chín gian theo giả thuyết, cột có chân tảng, cửa gỗ, bộ đấu củng có truyền lực hợp lý, mái có chiều dày và đầu đao/đầu ngói. **(Cập nhật 2026-12-05 — R5-B1: đã hoàn thành mặt bằng VASS 54,37 × 27,3 m, lưới cột 9×5 không đều, chân tảng vuông + trống tròn, vách cửa trên hàng cột thứ 2 và lùi lan can; đợt B2 cho độ dày mái, đầu đao và đấu củng còn lại.)** Tránh tỷ lệ phóng đại và trang trí vô căn cứ. Đoan Môn: xác minh phân kỳ niên đại, 5 cửa là giả thuyết nếu chưa xác nhận năm 1490; thiết kế lầu riêng. Đồ đồng: sửa vật thể rời, chân/đế, hình khối lư hương có lòng; kiểm tra đối xứng và va chạm.
 Vật liệu PBR: đá vôi/đá thềm, gỗ sơn son có vân theo trục, men gốm phản xạ vừa phải, variation nhỏ, normal/roughness tách riêng. Palette viewport dễ đọc nhưng render vẫn chân thực; ánh sáng có bóng tiếp xúc và không cháy sáng.
 Gate: hero shot cận Kính Thiên/Đoan Môn, review từng cấu kiện, không dùng ảnh tổng quan để duyệt chi tiết.
 

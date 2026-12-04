@@ -73,13 +73,15 @@
         0,
         12
       ],
-      "width": 54,
-      "depth": 32,
+      "width": 54.37,
+      "depth": 27.3,
       "bays": 9,
       "roof": "gold",
       "base": 2.7,
       "height": 8.2,
       "tiers": 2,
+      "bay_widths": [3.4, 5.58, 6.523, 6.523, 6.8, 6.523, 6.523, 5.58, 3.4],
+      "bay_depths": [3.4, 5.35, 6.8, 5.35, 3.4],
       "rotation": 0,
       "evidence": "B",
       "zone": "ceremonial"
@@ -1736,5 +1738,5 @@
       "lens": 34
     }
   ],
-  "revision": "R5-P5: Kinh Thien VASS stair (13.6 m, 3 lanes, 11 steps, base 2.7) + dragon/long-van rail prototypes"
+  "revision": "R5-B1: Kinh Thien VASS plan 54.37x27.3, uneven 9x5 bay grid, column bases, walls on grid"
 }

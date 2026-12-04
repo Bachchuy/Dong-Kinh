@@ -32,12 +32,12 @@ Ngày tra cứu: 2026-12-05. Nguồn chính: S10 (VASS, "Cấu trúc nền móng
 | Số khúc / dạng | 2 chu kỳ sin (~4 khúc), ống tròn đều | 7 khúc sin, thân mập thay đổi bán kính | Cần dựng lại đường xương sống 7 khúc. |
 | Chiều dài rồng | ~6,0 m (đường dẫn 36 đoạn) | 5,2 m | Lệch ~15%. |
 | Số bậc | 12 bậc (rise ≈ 0,26 m, run 0,48 m) | 11 bậc | Lệch 1 bậc. |
-| Chiều cao nền | `base` = 3,1 m | 2,7 m (Lê), hiện còn 2,14 m | Cao hơn ~0,4 m so với tư liệu. |
-| Bề rộng thềm | ~27 m (4 thành ở x = ±0,25w và ±0,083w, w = 54) | 13,6 m (thành rồng cách nhau 4,8 m) | Rộng gấp ~2 lần; khoảng cách hai rồng giữa ~9 m so với 4,8 m. |
+| Chiều cao nền | `base` = 2,7 m (đã chỉnh R5-P5) | 2,7 m (Lê), hiện còn 2,14 m | Khớp số đo thành bậc VASS. |
+| Bề rộng thềm | 13,6 m, 3 lối, 11 bậc, thành rồng cách nhau 4,8 m (đã chỉnh R5-P5) | 13,6 m (thành rồng cách nhau 4,8 m) | Khớp số đo VASS. |
 | Số thành rồng | 4 thành đều là rồng | 2 thành rồng (lối giữa) + 2 thành long vân/hoa sen (hai bên) | Cần phân biệt hai loại thành bậc. |
 | Chân rồng | không có chân/móng rõ ràng | 4 chân, 5 móng | Cần dựng. |
 | Sóng nước, mây 3 ngọn | không có | có | Làm bằng relief/bake, không đắp hình học vô hạn. |
-| Mặt bằng điện | 54 × 32 m, 9 gian đều nhau, 5 bước sâu | 54,37 × 27,3 m, gian không đều | Chiều ngang khớp; chiều sâu và phân gian chưa khớp (scene có thể bao gồm mái đua). Chỉ là B/Lê Trung hưng. |
+| Mặt bằng điện | 54,37 × 27,3 m, 9 gian ngang × 5 bước sâu không đều (đã chỉnh R5-B1) | 54,37 × 27,3 m, gian không đều | Khớp mặt bằng VASS; chỉ là B/Lê Trung hưng (giả thuyết cho năm 1490). |
 | Ngự đạo | rộng 6,9 m | 6,8–6,9 m | Khớp. |
 | Đan Trì | ~13.800 m² | ~12.000 m² | Lớn hơn ~15% (giả định bố cục). |
 
