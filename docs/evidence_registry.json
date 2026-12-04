@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "created": "2026-12-05",
+  "purpose": "Registry nguồn tư liệu theo ROADMAP R1 (London Charter: minh bạch trí tuệ, paradata). Chuyển từ danh sách trong historical_references.md; không thêm kết luận lịch sử mới.",
+  "classes": {
+    "A": "Chứng cứ trực tiếp (vật chất hoặc tư liệu) về sự tồn tại/đặc trưng; không bao hàm toàn bộ hình học.",
+    "B": "Suy luận có căn cứ từ chứng cứ.",
+    "C": "Giả định bố cục/mỹ thuật."
+  },
+  "field_notes": {
+    "accessed": "Ngày thực sự đọc nội dung nguồn. null = chưa đọc lại để đăng ký.",
+    "link_check": "Chỉ kiểm tra HTTP HEAD bằng script; KHÔNG chứng minh nội dung còn đúng với phần trích dẫn.",
+    "license": "Giấy phép/điều khoản sử dụng. 'unverified' = chưa kiểm tra; chỉ được dẫn nguồn, không sao chép nội dung hay ảnh vào asset."
+  },
+  "sources": [
+    {"id": "S01", "title": "UNESCO - Central Sector of the Imperial Citadel of Thang Long", "url": "https://whc.unesco.org/en/list/1328", "used_for": "phạm vi di sản trung tâm, tính chồng lớp", "period_note": "nhiều lớp niên đại", "accessed": null, "link_check": {"date": "2026-12-05", "result": "HTTP 403 (script bị chặn, cần mở bằng trình duyệt)"}, "license": "unverified", "scope": "dẫn nguồn"},
+    {"id": "S02", "title": "Ủy ban Nhà nước về người Việt Nam ở nước ngoài - Phát lộ di tích Hoàng thành Thăng Long", "url": "https://scov.gov.vn/dat-nuoc-con-nguoi/hoang-thanh-thang-long/phat-lo-di-tich-hoang-thanh-thang-long-trong-long-dat-ba-dinh-ha-noi.html", "used_for": "Kính Thiên, thềm rồng 1467, trục Đoan Môn-Kính Thiên", "period_note": "Lê sơ (thềm rồng 1467 theo tài liệu)", "accessed": null, "link_check": {"date": "2026-12-05", "result": "HTTP 200"}, "license": "unverified", "scope": "dẫn nguồn"},
+    {"id": "S03", "title": "Trung tâm bảo tồn - triển lãm Lam Kinh - Đông Kinh", "url": "https://trungbayonline.hoangthanhthanglong.vn/LamKinh", "used_for": "bản đồ Hồng Đức 1490 và cổng Đoan Môn", "period_note": "Lê sơ", "accessed": null, "link_check": {"date": "2026-12-05", "result": "HTTP 503"}, "license": "unverified", "scope": "dẫn nguồn"},
+    {"id": "S04", "title": "GS.TS Nguyễn Quang Ngọc (VNU) - phạm vi Hoàng thành/Cấm thành", "url": "https://his.ussh.vnu.edu.vn/vi/news/nguyen-anh-nhat-tran/thanh-thang-long-thoi-ly-tran-le-doi-loi-ban-them-ve-pham-vi-vi-tri-cua-hoang-thanh-va-cung-thanh-5828.html", "used_for": "giới hạn Hoàng thành/Cấm thành, cách đọc bản đồ", "period_note": "Lý-Trần-Lê", "accessed": null, "link_check": {"date": "2026-12-05", "result": "HTTP 200"}, "license": "unverified", "scope": "dẫn nguồn"},
+    {"id": "S05", "title": "Sở VHTT Hà Nội - Nhận diện hình thái kiến trúc cung điện thời Lê sơ", "url": "https://sovhtt.hanoi.gov.vn/nhan-dien-hinh-thai-kien-truc-cung-dien-thoi-le-so-lam-tien-de-phuc-dung-dien-kinh-thien/", "used_for": "gỗ, cấu kiện, ngói men", "period_note": "Lê sơ", "accessed": null, "link_check": {"date": "2026-12-05", "result": "không phân giải được tên miền từ máy này"}, "license": "unverified", "scope": "dẫn nguồn"},
+    {"id": "S06", "title": "18 Hoàng Diệu - Kết quả bước đầu khai quật khảo cổ học (phần 3)", "url": "https://scov.gov.vn/dat-nuoc-con-nguoi/hoang-thanh-thang-long/ket-qua-buoc-dau-khai-quat-khao-co-hoc-phan-3-.html", "used_for": "vật liệu trang trí cung đình, chân tảng", "period_note": "cần đối chiếu từng lớp", "accessed": null, "link_check": {"date": "2026-12-05", "result": "HTTP 200"}, "license": "unverified", "scope": "dẫn nguồn"},
+    {"id": "S07", "title": "Báo cáo sơ bộ khai quật khu vực nền điện Kính Thiên năm 2025", "url": "https://hoangthanhthanglong.vn/bao-cao-so-bo-ket-qua-khai-quat-khao-co-khu-vuc-nen-dien-kinh-thien-nam-2025/", "used_for": "sáu lớp nền", "period_note": "nhiều lớp; không tự gán Lê sơ", "accessed": null, "link_check": {"date": "2026-12-05", "result": "HTTP 200"}, "license": "unverified", "scope": "dẫn nguồn"},
+    {"id": "S08", "title": "Báo Chính phủ - Khai quật 2026, cơ sở khoa học phục dựng chính điện Kính Thiên", "url": "https://thanglong.baochinhphu.vn/them-co-so-khoa-hoc-quan-trong-de-phuc-dung-chinh-dien-kinh-thien-103260914161733068.htm", "used_for": "giới hạn 9 gian x 5 gian trong nghiên cứu nền móng; dùng làm giả thuyết tỷ lệ Lê sơ, không khẳng định lưới cột 1490", "period_note": "cần phân biệt Lê sơ / Lê Trung hưng", "accessed": null, "link_check": {"date": "2026-12-05", "result": "timeout"}, "license": "unverified", "scope": "dẫn nguồn"},
+    {"id": "S09", "title": "Phương án phục dựng điện Kính Thiên 2026", "url": "https://thanglong.chinhphu.vn/phuc-dung-dien-kinh-thien-hoi-sinh-mot-kiet-tac-kien-truc-cung-dinh-103260929222831162.htm", "used_for": "chứng cứ đấu củng và mái", "period_note": "cần đối chiếu", "accessed": null, "link_check": {"date": "2026-12-05", "result": "HTTP 200"}, "license": "unverified", "scope": "dẫn nguồn"},
+    {"id": "S10", "title": "VASS - Cấu trúc nền móng và mặt bằng điện Kính Thiên thời Lê Trung hưng", "url": "https://vass.gov.vn/nghien-cuu-khoa-hoc/cau-truc-nen-mong-va-mat-bang-dien-kinh-thien-thoi-le-trung-hung-tai-khu-trung-tam-hoang-thanh-thang-long-ha-noi-qua-cac-phat-hien-khao-co-hoc-577456", "used_for": "Ngự đạo khoảng 136,7 m x 6,9 m, sân gần 12.000 m2 (tham chiếu tỷ lệ)", "period_note": "Lê Trung hưng - KHÔNG chứng minh thời điểm 1490", "accessed": null, "link_check": {"date": "2026-12-05", "result": "HTTP 200"}, "license": "unverified", "scope": "tham chiếu tỷ lệ"},
+    {"id": "S11", "title": "Bảo tàng Lịch sử - Kết quả khai quật chính điện Lam Kinh", "url": "https://baotanglichsu.vn/vi/Articles/2001/65067/ket-qua-khai-quat-chinh-djien-lam-kinh.html", "used_for": "nền móng và vật liệu Lê sơ", "period_note": "Lê sơ (Lam Kinh, không phải Thăng Long)", "accessed": null, "link_check": {"date": "2026-12-05", "result": "HTTP 200"}, "license": "unverified", "scope": "đối chiếu"},
+    {"id": "S12", "title": "UNESCO - Complex of Hué Monuments", "url": "https://whc.unesco.org/en/list/678", "used_for": "đối chiếu tổ chức cảnh quan", "period_note": "Nguyễn - không dùng làm dữ liệu Lê", "accessed": null, "link_check": {"date": "2026-12-05", "result": "HTTP 403 (script bị chặn)"}, "license": "unverified", "scope": "đối chiếu"},
+    {"id": "S13", "title": "UNESCO - Imperial Palaces of the Ming and Qing Dynasties (Tử Cấm Thành)", "url": "https://whc.unesco.org/en/list/439/", "used_for": "so sánh phân lớp nghi lễ", "period_note": "Minh-Thanh - không sao chép cấu trúc", "accessed": null, "link_check": {"date": "2026-12-05", "result": "HTTP 403 (script bị chặn)"}, "license": "unverified", "scope": "đối chiếu"},
+    {"id": "S14", "title": "Ba ảnh do người dùng cung cấp (sân Đan Trì, chính điện hai mái vàng, quần thể cung đình)", "url": null, "used_for": "tham chiếu thị giác", "period_note": "không phải bản vẽ khảo cổ đã xác thực", "accessed": null, "link_check": null, "license": "do người dùng cung cấp; quyền sử dụng cần xác nhận", "scope": "tham chiếu thị giác"}
+  ],
+  "pending_claims": [
+    {
+      "id": "P01",
+      "subject": "Thềm rồng Kính Thiên 1467 - kích thước và hình thái",
+      "candidate_values": "9 bậc (cao 20 cm, rộng 40 cm); 3 lối lên; rồng dài khoảng 5,3 m, 7 khúc chữ V; 5 móng",
+      "origin": "kết quả tìm kiếm web 2026-12-05 dẫn tới tài liệu sinh viên (studocu) - NGUỒN THỨ CẤP",
+      "status": "CHƯA XÁC MINH - không dùng làm chuẩn. Cần đối chiếu nguồn chính thức (báo cáo khai quật, Trung tâm Bảo tồn Di sản Thăng Long - Hà Nội, ảnh bảo tàng).",
+      "scene_current": "12 bậc, nền cao 3,1 m, rồng dài khoảng 6,0 m, hai chu kỳ sin (stylized)",
+      "proposed_class_if_verified": "A (tồn tại/đặc trưng); kích thước và dạng khúc cần ghi riêng"
+    }
+  ]
+}

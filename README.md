@@ -17,3 +17,8 @@ Blender mặc định D:\blender.exe; truyền --blender nếu khác. Không c�
 - output/final/scenes/thang_long_imperial_citadel/: Blender và 3 render canonical
 - work/: thư mục tạm, bỏ qua bởi Git
 Đọc docs/ROADMAP.md trước khi triển khai. Không sửa ngược IsoForge. Không commit output/work vào Git. Dự án gốc là baseline lưu giữ, không còn là nơi phát triển scene mới.
+
+## Ghi chú
+- output/final/.../ chứa bản sao master_plan.json và historical_references.md có chủ đích (để file .blend và verify tự chứa); nguồn chính là data/ và docs/.
+- Nguồn tư liệu và trạng thái kiểm chứng: docs/evidence_registry.json. Kích thước thềm rồng chưa được xác minh bằng nguồn chính thức.
+- Giấy phép: MIT (xem LICENSE).

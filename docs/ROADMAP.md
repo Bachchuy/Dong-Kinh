@@ -3,14 +3,14 @@
 Từ scene cung đình procedural hiện tại phát triển môi trường di sản số có thể tham quan, quay cinematic và xuất tài nguyên cho game. Mốc tham chiếu 1490; không tự nhận là phục dựng khảo cổ chính xác toàn kinh đô. Giữ bản đồ, trục Đoan Môn–Đan Trì–Kính Thiên và phân cấp kiến trúc đã có, trừ khi tư liệu hoặc review yêu cầu sửa.
 
 ## Baseline đã ghi nhận
-75 công trình, 4 hành lang, 8 cổng, 33 prototype, 298 instances, 508.060 faces mesh gốc, 90 nhân vật, 3 render 1600x900. Kiểm tra trước đây: 79 footprint không giao nhau theo AABB, 58 ray checks góc thành/cổng, 0 face suy biến. Không đồng nghĩa toàn scene không giao cắt. Ảnh người dùng: rồng giống ống đá gắn hạt; mái nhìn xa nhiễu; viewport tối; đồ đồng có phần rời bất hợp lý; sân và ngoại thành thiếu chi tiết. Các vệt trên viewport có thể là z-fighting, aliasing, shadow bias hoặc overlay của camera/đèn; cần tái hiện và đo trước khi kết luận.
+75 công trình, 4 hành lang, 8 cổng, 33 prototype, 298 instances, 508.060 faces mesh gốc (source faces; đo 2026-12-05: ~1,06 triệu tris nguồn, ~2,51 triệu tris hiệu dụng khi tính instance — xem docs/BASELINE.md), 90 nhân vật, 3 render 1600x900. Kiểm tra trước đây: 79 footprint không giao nhau theo AABB, 58 ray checks góc thành/cổng, 0 face suy biến. Không đồng nghĩa toàn scene không giao cắt. Ảnh người dùng: rồng giống ống đá gắn hạt; mái nhìn xa nhiễu; viewport tối; đồ đồng có phần rời bất hợp lý; sân và ngoại thành thiếu chi tiết. Các vệt trên viewport có thể là z-fighting, aliasing, shadow bias hoặc overlay của camera/đèn; cần tái hiện và đo trước khi kết luận.
 
 ## Quy tắc sản phẩm
 - Một thư mục output canonical: output/final/scenes/thang_long_imperial_citadel. Không nhân bản phiên bản trong final. Chạy thử trong work/ hoặc thư mục tạm; chỉ promote kết quả đủ gate.
 - Mỗi hạng mục hero có camera cận cảnh và kiểm tra near/mid/far. Không dùng tổng số polygon làm tiêu chí đẹp.
-- Evidence A/B/C: A = chứng cứ trực tiếp về đặc trưng; B = suy luận có căn cứ; C = giả định mỹ thuật. Tách thời Lê sơ khỏi Lê Trung hưng và Nguyễn. Ghi nguồn, ngày truy cập, giấy phép, phạm vi sử dụng; ảnh phục dựng không tự động trở thành bằng chứng.
+- Evidence A/B/C: A = chứng cứ trực tiếp về đặc trưng; B = suy luận có căn cứ; C = giả định mỹ thuật. Tách thời Lê sơ khỏi Lê Trung hưng và Nguyễn. Ghi nguồn, ngày truy cập, giấy phép, phạm vi sử dụng trong docs/evidence_registry.json; ảnh phục dựng không tự động trở thành bằng chứng.
 - Không nhập code GPL vào phần lõi MIT; addon GPL có thể dùng độc lập nếu phù hợp, không coi giấy phép addon là giấy phép asset xuất ra. Không tải model/texture chưa có quyền sử dụng; không cài phần mềm hoặc tải trọng số lớn khi chưa duyệt.
-- Không làm thay đổi IsoForge hay game. Công cụ Blender 5.3 tại D:/blender.exe; Python host stdlib. Tài nguyên thực tế phải đo lại mỗi phiên; baseline máy đã từng có 15,31 GiB RAM, RTX 2050 4GB theo AGENTS nhưng RAM khả dụng thấp, không giả định GPU luôn sẵn.
+- Không làm thay đổi IsoForge hay game. Công cụ Blender 5.3 tại D:/blender.exe; Python host stdlib. Tài nguyên thực tế phải đo lại mỗi phiên; baseline máy đã từng có 15,31 GiB RAM, RTX 2050 4GB (ghi chú máy của người dùng, không nằm trong AGENTS.md của repo) nhưng RAM khả dụng thấp, không giả định GPU luôn sẵn.
 
 ## R0 — Tách dự án + reproducible baseline (P0)
 Deliverable: Blender script, master plan, historical references, baseline renders, runner độc lập, tests, license, Git local, README.
