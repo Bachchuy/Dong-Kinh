@@ -160,3 +160,13 @@ Chạy `python build.py --diagnose --no-crops` sau khi thêm cong góc mái (`li
 - `Prototype_kinh_thien`: `136.052` faces (tăng `11.552` faces; tổng scene `555.348` faces cũng tăng đúng `11.552` faces, 74 công trình khác giữ nguyên), `same_facing = 78` (tăng 6 từ `72`, dưới ngưỡng `120`), `opposite_facing = 368` (từ `284`), `near_coplanar = 1.759` (từ `1.027`).
 - Tổng toàn scene: `same_facing = 287` (từ `281`), `opposite_facing = 2.243` (từ `2.159`), `near_coplanar = 13.388` (từ `12.656`).
 
+## 10. Sau R5-C1 (2026-12-05)
+
+Chạy `python build.py --diagnose --no-crops` sau khi chỉnh Đoan Môn sang mặt bằng chữ U `47 × 13 m`, hai cánh gà sâu `26,5 m`, 5 cửa theo kích thước công bố, nới gap tường `precinct` lên `47 m` và dời đường nam:
+
+- Tổng thời gian quét coplanar (`36` nhóm): `52,325 s`.
+- `degenerate_faces`: **`0`**.
+- `Prototype_doan_mon`: `24.052` faces (tăng `3.096` faces từ `20.956`), `same_facing = 28` (không đổi, ≤ `50`), `opposite_facing = 367` (từ `361`), `near_coplanar = 70` (từ `67`).
+- Các prototype cổng khác giữ nguyên số faces (`inner_gate = 4.347`, `north_city_gate = 4.449`, `south_city_gate = 10.936`, `west_precinct_gate = 3.735`).
+- Tổng toàn scene: `same_facing = 286` (từ `287`), `opposite_facing = 2.258` (từ `2.243`), `near_coplanar = 13.315` (từ `13.388`).
+

@@ -117,7 +117,7 @@ for b in plan["corridors"]:
     instance(b["id"],key,lambda g,b=b:PalaceBuilder(g).build(b["width"],b["depth"],b["bays"],b["roof"],.26,3.0,open_gallery=True),b["xy"],b["rotation"],"Corridors")
 for b in plan["gatehouses"]:
     key=("gate",b["width"],b["depth"],b["arches"],b["roof"])
-    instance(b["id"],key,lambda g,b=b:DoanMonBuilder(g).build(b["width"],b["depth"]) if b["id"]=="doan_mon" else GateBuilder(g).build(b["width"],b["depth"],b["arches"],b["roof"]),b["xy"],b["rotation"],"Gates")
+    instance(b["id"],key,lambda g,b=b:DoanMonBuilder(g).build(b["width"],b["depth"],b.get("wing_width",0),b.get("wing_depth",0)) if b["id"]=="doan_mon" else GateBuilder(g).build(b["width"],b["depth"],b["arches"],b["roof"]),b["xy"],b["rotation"],"Gates")
 # Garden ponds, paths, lotus leaves and small arched bridges.
 g=Geometry(mats)
 for p in plan["ponds"]:

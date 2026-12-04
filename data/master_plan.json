@@ -49,7 +49,7 @@
     "gates": [
       {
         "side": "south",
-        "width": 37
+        "width": 47
       },
       {
         "side": "north",
@@ -1473,9 +1473,9 @@
     {
       "rect": [
         -145,
-        -178,
+        -190,
         145,
-        -170
+        -182
       ],
       "surface": "road"
     },
@@ -1593,9 +1593,11 @@
         0,
         -160
       ],
-      "width": 37,
-      "depth": 12,
+      "width": 47,
+      "depth": 13,
       "arches": 5,
+      "wing_width": 7.5,
+      "wing_depth": 26.5,
       "rotation": 0,
       "roof": "gold",
       "evidence": "B"
@@ -1738,5 +1740,5 @@
       "lens": 34
     }
   ],
-  "revision": "R5-B1: Kinh Thien VASS plan 54.37x27.3, uneven 9x5 bay grid, column bases, walls on grid"
+  "revision": "R5-C1: Doan Mon U-plan 47x13 with 26.5 m wings, measured arch sizes, precinct gap 47, south road shifted"
 }

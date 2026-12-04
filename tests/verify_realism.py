@@ -20,7 +20,7 @@ for key in ("outer_wall","precinct"):
 # Check that the 5 Doan Mon arch passages really remain open through the gate.
 gate=next(b for b in plan["gatehouses"] if b["id"]=="doan_mon")
 for j in range(5):
-    x=(j-2)*gate["width"]/5;y=gate["xy"][1]
+    x=(j-2)*(gate["width"]-2*gate.get("wing_width",0))/5;y=gate["xy"][1]
     for z in (1.2,2.8):
         hit,*_=s.ray_cast(dg,Vector((x,y-gate["depth"]/2-1,z)),Vector((0,1,0)),distance=gate["depth"]+2)
         assert not hit,(j,z)

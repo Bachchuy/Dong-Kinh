@@ -233,19 +233,20 @@ class PalaceBuilder:
 
 class GateBuilder:
     def __init__(self,g):self.g=g
-    def build(self,w,d,arches,roof,pavilion=True):
+    def build(self,w,d,arches,roof,pavilion=True,span=None,radii=None,springs=None):
         g=self.g;h=6.0 if arches>=3 else 5.1
-        centers=[(i-(arches-1)/2)*w/arches for i in range(arches)]
-        rs=[min(w/arches*.31,2.0 if i==(arches-1)/2 else 1.65) for i in range(arches)]
+        centers=[(i-(arches-1)/2)*(span or w)/arches for i in range(arches)]
+        rs=list(radii) if radii else [min(w/arches*.31,2.0 if i==(arches-1)/2 else 1.65) for i in range(arches)]
         spring=2.4;cursor=-w/2
-        for c,r in zip(centers,rs):
+        for i,(c,r) in enumerate(zip(centers,rs)):
+            sp=springs[i] if springs else spring
             left=c-r;right=c+r
             if left>cursor:g.box("stone",(left+cursor)/2,0,0,left-cursor,d,h)
             for j in range(20):
                 a=j*math.pi/20;b=(j+1)*math.pi/20
-                p=(c+r*math.cos(a),spring+r*math.sin(a));q=(c+r*math.cos(b),spring+r*math.sin(b))
-                p2=(c+(r-.015)*math.cos(a),spring+(r-.015)*math.sin(a));q2=(c+(r-.015)*math.cos(b),spring+(r-.015)*math.sin(b))
-                for k,shape,depth in [("stone",[p,q,(q[0],h),(p[0],h)],d),("stone_trim",[p2,q2,(c+(r+.23)*math.cos(b),spring+(r+.23)*math.sin(b)),(c+(r+.23)*math.cos(a),spring+(r+.23)*math.sin(a))],d+.18)]:
+                p=(c+r*math.cos(a),sp+r*math.sin(a));q=(c+r*math.cos(b),sp+r*math.sin(b))
+                p2=(c+(r-.015)*math.cos(a),sp+(r-.015)*math.sin(a));q2=(c+(r-.015)*math.cos(b),sp+(r-.015)*math.sin(b))
+                for k,shape,depth in [("stone",[p,q,(q[0],h),(p[0],h)],d),("stone_trim",[p2,q2,(c+(r+.23)*math.cos(b),sp+(r+.23)*math.sin(b)),(c+(r+.23)*math.cos(a),sp+(r+.23)*math.sin(a))],d+.18)]:
                     v=[(x,y,z) for y in (-depth/2,depth/2) for x,z in shape]
                     g.poly(k,v,[(3,2,1,0),(4,5,6,7),(0,1,5,4),(1,2,6,5),(2,3,7,6),(3,0,4,7)])
             cursor=right
@@ -294,8 +295,20 @@ class WallBuilder:
 class DoanMonBuilder:
     """Interpretive Lê sơ ceremonial gate, based on axial five-door composition."""
     def __init__(self,g):self.g=g
-    def build(self,w,d):
-        g=self.g;z=GateBuilder(g).build(w,d,5,"gold",pavilion=False)
+    def build(self,w,d,wing_w=0,wing_d=0):
+        g=self.g;span=w-2*wing_w if wing_w else w
+        if wing_w:
+            # Measured door sizes (B): centre 2.7 x 4.0 m, sides 2.5 x 3.8 m; doors spread over the central section between wings (C).
+            radii=[1.25,1.25,1.35,1.25,1.25];springs=[(4.0 if i==2 else 3.8)-r for i,r in enumerate(radii)]
+            z=GateBuilder(g).build(w,d,5,"gold",pavilion=False,span=span,radii=radii,springs=springs)
+            # U-plan wings projecting south (B: total depth 26.5 m; wing width C).
+            ext=wing_d-d;yc=-d/2-ext/2
+            for sign in (-1,1):
+                xc=sign*(w/2-wing_w/2)
+                g.box("stone",xc,yc+.025,0,wing_w,ext+.05,z-.3)
+                g.box("stone_trim",xc,-d/2-.26-ext/2,z-.3,wing_w+.5,ext,.3)
+                g.box("stone_trim",sign*(w/2+.1),yc,z,.28,ext-.4,.52)
+        else:z=GateBuilder(g).build(w,d,5,"gold",pavilion=False)
         def pavilion(x,width,depth,roof,tiers):
             p=Geometry(g.mats)
             PalaceBuilder(p).build(width,depth,5 if tiers==2 else 3,roof,.30,3.7 if tiers==2 else 2.8,tiers,True)
@@ -311,7 +324,7 @@ class DoanMonBuilder:
         # Stone facing course bands on the solid end piers (do not obstruct vaults).
         for sign in (-1,1):
             for j in range(7):
-                g.box("stone_trim",sign*w*.473,-d/2-.035,.35+j*.72,w*.046,.12,.06)
+                g.box("stone_trim",sign*((2*span/5+1.25+w/2-wing_w)/2 if wing_w else w*.473),-d/2-.035,.35+j*.72,1.2 if wing_w else w*.046,.12,.06)
 
 
 
