@@ -80,8 +80,24 @@
       "base": 2.7,
       "height": 8.2,
       "tiers": 2,
-      "bay_widths": [3.4, 5.58, 6.523, 6.523, 6.8, 6.523, 6.523, 5.58, 3.4],
-      "bay_depths": [3.4, 5.35, 6.8, 5.35, 3.4],
+      "bay_widths": [
+        3.4,
+        5.58,
+        6.523,
+        6.523,
+        6.8,
+        6.523,
+        6.523,
+        5.58,
+        3.4
+      ],
+      "bay_depths": [
+        3.4,
+        5.35,
+        6.8,
+        5.35,
+        3.4
+      ],
       "rotation": 0,
       "evidence": "B",
       "zone": "ceremonial"
@@ -396,11 +412,11 @@
       "id": "west_outer_residence_0",
       "type": "house",
       "xy": [
-        -174,
-        -135
+        -179,
+        -142
       ],
-      "width": 15,
-      "depth": 10,
+      "width": 14,
+      "depth": 9,
       "bays": 3,
       "roof": "gray",
       "base": 0.3,
@@ -414,17 +430,17 @@
       "id": "west_outer_residence_1",
       "type": "house",
       "xy": [
-        -174,
-        -55
+        -185,
+        -118
       ],
-      "width": 15,
-      "depth": 10,
+      "width": 13,
+      "depth": 8,
       "bays": 3,
-      "roof": "gray",
+      "roof": "terra",
       "base": 0.3,
       "height": 3,
       "tiers": 1,
-      "rotation": 90,
+      "rotation": 0,
       "evidence": "C",
       "zone": "urban"
     },
@@ -432,11 +448,11 @@
       "id": "west_outer_residence_2",
       "type": "house",
       "xy": [
-        -174,
-        25
+        -176,
+        -48
       ],
-      "width": 15,
-      "depth": 10,
+      "width": 16,
+      "depth": 9,
       "bays": 3,
       "roof": "gray",
       "base": 0.3,
@@ -450,13 +466,13 @@
       "id": "west_outer_residence_3",
       "type": "house",
       "xy": [
-        -174,
-        105
+        -182,
+        88
       ],
       "width": 15,
-      "depth": 10,
+      "depth": 9,
       "bays": 3,
-      "roof": "gray",
+      "roof": "terra",
       "base": 0.3,
       "height": 3,
       "tiers": 1,
@@ -468,11 +484,11 @@
       "id": "west_outer_market_0",
       "type": "house",
       "xy": [
-        -40,
-        -254
+        -26,
+        -250
       ],
-      "width": 17,
-      "depth": 9,
+      "width": 15,
+      "depth": 8,
       "bays": 3,
       "roof": "terra",
       "base": 0.3,
@@ -486,13 +502,13 @@
       "id": "west_outer_market_1",
       "type": "house",
       "xy": [
-        -73,
-        -254
+        -52,
+        -256
       ],
-      "width": 17,
+      "width": 16,
       "depth": 9,
       "bays": 3,
-      "roof": "terra",
+      "roof": "gray",
       "base": 0.3,
       "height": 3,
       "tiers": 1,
@@ -504,17 +520,17 @@
       "id": "west_outer_market_2",
       "type": "house",
       "xy": [
-        -106,
-        -254
+        -84,
+        -249
       ],
-      "width": 17,
+      "width": 14,
       "depth": 9,
       "bays": 3,
       "roof": "terra",
       "base": 0.3,
       "height": 3,
       "tiers": 1,
-      "rotation": 0,
+      "rotation": 90,
       "evidence": "C",
       "zone": "urban"
     },
@@ -522,12 +538,12 @@
       "id": "west_outer_market_3",
       "type": "house",
       "xy": [
-        -139,
-        -254
+        -118,
+        -258
       ],
       "width": 17,
       "depth": 9,
-      "bays": 3,
+      "bays": 5,
       "roof": "terra",
       "base": 0.3,
       "height": 3,
@@ -810,13 +826,13 @@
       "id": "east_outer_residence_0",
       "type": "house",
       "xy": [
-        174,
-        -135
+        177,
+        -124
       ],
       "width": 15,
-      "depth": 10,
+      "depth": 9,
       "bays": 3,
-      "roof": "gray",
+      "roof": "terra",
       "base": 0.3,
       "height": 3,
       "tiers": 1,
@@ -828,17 +844,17 @@
       "id": "east_outer_residence_1",
       "type": "house",
       "xy": [
-        174,
-        -55
+        184,
+        -68
       ],
-      "width": 15,
-      "depth": 10,
+      "width": 14,
+      "depth": 9,
       "bays": 3,
       "roof": "gray",
       "base": 0.3,
       "height": 3,
       "tiers": 1,
-      "rotation": 90,
+      "rotation": 0,
       "evidence": "C",
       "zone": "urban"
     },
@@ -846,10 +862,10 @@
       "id": "east_outer_residence_2",
       "type": "house",
       "xy": [
-        174,
-        25
+        178,
+        24
       ],
-      "width": 15,
+      "width": 16,
       "depth": 10,
       "bays": 3,
       "roof": "gray",
@@ -864,13 +880,13 @@
       "id": "east_outer_residence_3",
       "type": "house",
       "xy": [
-        174,
-        105
+        180,
+        114
       ],
-      "width": 15,
-      "depth": 10,
+      "width": 14,
+      "depth": 9,
       "bays": 3,
-      "roof": "gray",
+      "roof": "terra",
       "base": 0.3,
       "height": 3,
       "tiers": 1,
@@ -882,10 +898,10 @@
       "id": "east_outer_market_0",
       "type": "house",
       "xy": [
-        40,
-        -254
+        28,
+        -252
       ],
-      "width": 17,
+      "width": 16,
       "depth": 9,
       "bays": 3,
       "roof": "terra",
@@ -900,17 +916,17 @@
       "id": "east_outer_market_1",
       "type": "house",
       "xy": [
-        73,
-        -254
+        59,
+        -249
       ],
-      "width": 17,
+      "width": 14,
       "depth": 9,
       "bays": 3,
-      "roof": "terra",
+      "roof": "gray",
       "base": 0.3,
       "height": 3,
       "tiers": 1,
-      "rotation": 0,
+      "rotation": 90,
       "evidence": "C",
       "zone": "urban"
     },
@@ -918,12 +934,12 @@
       "id": "east_outer_market_2",
       "type": "house",
       "xy": [
-        106,
-        -254
+        92,
+        -256
       ],
       "width": 17,
       "depth": 9,
-      "bays": 3,
+      "bays": 5,
       "roof": "terra",
       "base": 0.3,
       "height": 3,
@@ -936,13 +952,13 @@
       "id": "east_outer_market_3",
       "type": "house",
       "xy": [
-        139,
-        -254
+        128,
+        -251
       ],
-      "width": 17,
+      "width": 15,
       "depth": 9,
       "bays": 3,
-      "roof": "terra",
+      "roof": "gray",
       "base": 0.3,
       "height": 3,
       "tiers": 1,
@@ -1026,11 +1042,11 @@
       "id": "west_urban_infill_0",
       "type": "house",
       "xy": [
-        -197,
-        -95
+        -204,
+        -128
       ],
-      "width": 16,
-      "depth": 11,
+      "width": 15,
+      "depth": 10,
       "bays": 3,
       "roof": "gray",
       "base": 0.25,
@@ -1044,11 +1060,11 @@
       "id": "west_urban_infill_1",
       "type": "house",
       "xy": [
-        -197,
-        -15
+        -198,
+        -28
       ],
-      "width": 16,
-      "depth": 11,
+      "width": 14,
+      "depth": 9,
       "bays": 3,
       "roof": "terra",
       "base": 0.25,
@@ -1062,17 +1078,17 @@
       "id": "west_urban_infill_2",
       "type": "house",
       "xy": [
-        -197,
-        65
+        -202,
+        52
       ],
-      "width": 16,
-      "depth": 11,
-      "bays": 3,
+      "width": 17,
+      "depth": 10,
+      "bays": 5,
       "roof": "gray",
       "base": 0.25,
       "height": 3,
       "tiers": 1,
-      "rotation": 0,
+      "rotation": 90,
       "evidence": "C",
       "zone": "urban"
     },
@@ -1152,11 +1168,11 @@
       "id": "east_urban_infill_0",
       "type": "house",
       "xy": [
-        197,
-        -95
+        202,
+        -106
       ],
       "width": 16,
-      "depth": 11,
+      "depth": 10,
       "bays": 3,
       "roof": "gray",
       "base": 0.25,
@@ -1170,17 +1186,17 @@
       "id": "east_urban_infill_1",
       "type": "house",
       "xy": [
-        197,
-        -15
+        199,
+        -18
       ],
-      "width": 16,
-      "depth": 11,
+      "width": 13,
+      "depth": 9,
       "bays": 3,
       "roof": "terra",
       "base": 0.25,
       "height": 3,
       "tiers": 1,
-      "rotation": 0,
+      "rotation": 90,
       "evidence": "C",
       "zone": "urban"
     },
@@ -1188,11 +1204,11 @@
       "id": "east_urban_infill_2",
       "type": "house",
       "xy": [
-        197,
-        65
+        205,
+        74
       ],
       "width": 16,
-      "depth": 11,
+      "depth": 10,
       "bays": 3,
       "roof": "gray",
       "base": 0.25,
@@ -1260,11 +1276,11 @@
       "id": "west_outer_shop_0",
       "type": "house",
       "xy": [
-        -25,
-        -277
+        -32,
+        -276
       ],
-      "width": 20,
-      "depth": 11,
+      "width": 18,
+      "depth": 10,
       "bays": 5,
       "roof": "gray",
       "base": 0.25,
@@ -1278,13 +1294,13 @@
       "id": "west_outer_shop_1",
       "type": "house",
       "xy": [
-        -63,
-        -277
+        -68,
+        -282
       ],
-      "width": 20,
-      "depth": 11,
-      "bays": 5,
-      "roof": "gray",
+      "width": 16,
+      "depth": 10,
+      "bays": 3,
+      "roof": "terra",
       "base": 0.25,
       "height": 3,
       "tiers": 1,
@@ -1296,11 +1312,11 @@
       "id": "west_outer_shop_2",
       "type": "house",
       "xy": [
-        -101,
-        -277
+        -106,
+        -279
       ],
-      "width": 20,
-      "depth": 11,
+      "width": 19,
+      "depth": 10,
       "bays": 5,
       "roof": "gray",
       "base": 0.25,
@@ -1368,11 +1384,11 @@
       "id": "east_outer_shop_0",
       "type": "house",
       "xy": [
-        25,
-        -277
+        36,
+        -278
       ],
-      "width": 20,
-      "depth": 11,
+      "width": 19,
+      "depth": 10,
       "bays": 5,
       "roof": "gray",
       "base": 0.25,
@@ -1386,17 +1402,17 @@
       "id": "east_outer_shop_1",
       "type": "house",
       "xy": [
-        63,
-        -277
+        74,
+        -275
       ],
-      "width": 20,
-      "depth": 11,
-      "bays": 5,
-      "roof": "gray",
+      "width": 16,
+      "depth": 10,
+      "bays": 3,
+      "roof": "terra",
       "base": 0.25,
       "height": 3,
       "tiers": 1,
-      "rotation": 0,
+      "rotation": 90,
       "evidence": "C",
       "zone": "urban"
     },
@@ -1404,11 +1420,11 @@
       "id": "east_outer_shop_2",
       "type": "house",
       "xy": [
-        101,
-        -277
+        112,
+        -283
       ],
-      "width": 20,
-      "depth": 11,
+      "width": 18,
+      "depth": 10,
       "bays": 5,
       "roof": "gray",
       "base": 0.25,
@@ -1698,47 +1714,47 @@
     {
       "id": "overview",
       "location": [
-        355,
-        -540,
-        475
+        365,
+        -575,
+        445
       ],
       "target": [
         0,
-        0,
+        -35,
         0
       ],
-      "lens": 42,
+      "lens": 37,
       "clip_start": 5.0
     },
     {
       "id": "imperial_axis",
       "location": [
         0,
-        -198,
-        65
+        -264,
+        58
       ],
       "target": [
         0,
-        -25,
+        -55,
         6
       ],
-      "lens": 33,
+      "lens": 31,
       "clip_start": 1.0
     },
     {
       "id": "ground_view",
       "location": [
         0,
-        -72,
-        1.8
+        -58,
+        2.4
       ],
       "target": [
         0,
-        9,
-        8.3
+        12,
+        7.2
       ],
-      "lens": 34
+      "lens": 32
     }
   ],
-  "revision": "R5-M1: Ngu dao 136.7 m (Doan Mon/precinct south moved to y=-150), axis 6.8 m with 3 lanes"
+  "revision": "R6: Northern landscape (6 tree silhouettes, stepped-bank ponds, organic urban clusters & lanes, daylight gradient sky, composed cameras)"
 }

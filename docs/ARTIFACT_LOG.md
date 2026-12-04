@@ -180,3 +180,12 @@ Chạy `python build.py --diagnose --no-crops` sau khi dời Đoan Môn và tư�
 - `Prototype_doan_mon` (`24.052` faces, `same_facing = 28`) và các cổng khác giữ nguyên số faces.
 - Tổng toàn scene: `same_facing = 284` (từ `286`), `opposite_facing = 2.267` (từ `2.258`), `near_coplanar = 13.166` (từ `13.315`).
 
+## 12. Sau R6 (2026-12-05)
+
+Chạy `python build.py --diagnose --no-crops` sau khi triển khai cảnh quan R6 (6 dáng cây Bắc Bộ, hồ bờ kè giật cấp với lá sen nâng cao `z = 0,205` và cuống sen `z = 0,06..0,20`, ngoại thành hữu cơ + đường xóm, bầu trời gradient và 3 camera `1920×1080`):
+
+- Tổng thời gian quét coplanar (`51` nhóm): `50,03 s`.
+- `degenerate_faces`: **`0`**.
+- Nhóm `world`: `121.374` faces, `same_facing = 144` (giảm từ `150`), `opposite_facing = 664`, `near_coplanar = 9.194`. Loại bỏ hoàn toàn `83` cặp `near_coplanar: leaf2 | water` trước đây và `0` cặp `same_facing: leaf | water`.
+- Tổng toàn scene: `same_facing = 278` (giảm từ `284`), `opposite_facing = 2.622`, `near_coplanar = 13.178`.
+

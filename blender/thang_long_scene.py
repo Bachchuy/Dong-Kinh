@@ -135,6 +135,10 @@ for p in plan["roads"]:
 for r in ([-165,-235,165,-224],[-165,224,165,235],[-165,-224,-154,224],[154,-224,165,224]):
     rect(g,"stone_trim",r,0,.09);x0,y0,x1,y1=r;rect(g,"water",[x0+.7,y0+.7,x1-.7,y1-.7],.10,.025)
 for r in ([-6,-249,6,-216],[-5,216,5,249],[-177,-5,-146,5],[146,-5,177,5]):rect(g,"axis",r,.15,.17)
+# R6: outer village lanes connecting moat bridges to staggered market and residential clusters (C).
+for r in ([-169.5,-266,-165.8,130],[165.8,-266,169.5,130]):rect(g,"road",r,.035,.03)
+rect(g,"road",[-168,-266.5,168,-261.5],.055,.03)
+rect(g,"road",[-4.5,-266,4.5,-248],.068,.03)
 # Ritual approach: inset stone strips, raised threshold and low processional borders.
 for sign in (-1,1):
     g.box("stone_trim",sign*3.52,-79.75,.119,.23,127.5,.08)
@@ -179,27 +183,48 @@ for b in plan["corridors"]:
 for b in plan["gatehouses"]:
     key=("gate",b["width"],b["depth"],b["arches"],b["roof"])
     instance(b["id"],key,lambda g,b=b:DoanMonBuilder(g).build(b["width"],b["depth"],b.get("wing_width",0),b.get("wing_depth",0)) if b["id"]=="doan_mon" else GateBuilder(g).build(b["width"],b["depth"],b["arches"],b["roof"]),b["xy"],b["rotation"],"Gates")
-# Garden ponds, paths, lotus leaves and small arched bridges.
+# R6: garden ponds with stepped stone banks, sunken basin, water-edge boulders, reeds, and elevated lotus pads (C).
 g=Geometry(mats)
 for p in plan["ponds"]:
-    x0,y0,x1,y1=p["rect"];rect(g,"stone_trim",p["rect"],0,.18)
-    rect(g,"water",[x0+1,y0+1,x1-1,y1-1],.19,.025)
-    x=(x0+x1)/2;y=(y0+y1)/2
+    x0,y0,x1,y1=p["rect"];cx=(x0+x1)/2;cy=(y0+y1)/2
+    rect(g,"soil",[x0+1.1,y0+1.1,x1-1.1,y1-1.1],.00,.03)
+    rect(g,"water",[x0+1.0,y0+1.0,x1-1.0,y1-1.0],.14,.02)
+    for r_seg in ([x0,y0,x0+1.1,y1],[x1-1.1,y0,x1,y1],
+                  [x0+1.1,y0,cx-1.75,y0+1.1],[cx+1.75,y0,x1-1.1,y0+1.1],
+                  [x0+1.1,y1-1.1,cx-1.75,y1],[cx+1.75,y1-1.1,x1-1.1,y1]):
+        rect(g,"stone",r_seg,.00,.28)
+        rx0,ry0,rx1,ry1=r_seg
+        rect(g,"stone_trim",[rx0-.05,ry0-.05,rx1+.05,ry1+.05],.28,.07)
+    sx=x1-1.5 if cx<0 else x0+1.5
+    for k in range(3):
+        g.box("stone_trim",sx+(0.35 if cx<0 else -0.35)*k,cy-10,.02,.48,2.2,.11*(3-k))
+    for k in range(8):
+        ang=k*math.tau/8+rng.uniform(-.25,.25)
+        bx=cx+((x1-x0)/2-rng.uniform(.5,1.6))*math.cos(ang);by=cy+((y1-y0)/2-rng.uniform(.5,1.6))*math.sin(ang)
+        if abs(bx-cx)>2.2:g.ellipsoid("stone",bx,by,.22,rng.uniform(.45,.95),rng.uniform(.40,.85),rng.uniform(.18,.32),n=10,m=6)
+    for k in range(6):
+        rx=rng.choice([x0+1.4,x1-1.4])+rng.uniform(-.25,.25);ry=rng.uniform(y0+4,y1-4)
+        for st in range(5):
+            a=rng.uniform(0,math.tau);ox=rng.uniform(.08,.28)*math.cos(a);oy=rng.uniform(.08,.28)*math.sin(a)
+            g.tube("leaf",[(rx+ox,ry+oy,.12),(rx+ox*1.3,ry+oy*1.3,.65),(rx+ox*1.7,ry+oy*1.7,rng.uniform(.95,1.35))],.022,n=5)
     for j in range(55):
-        xx=rng.uniform(x0+2,x1-2);yy=rng.uniform(y0+2,y1-2)
-        g.cylinder("leaf2",xx,yy,.222,rng.uniform(.13,.35),.018,n=8)
+        xx=rng.uniform(x0+2.2,x1-2.2);yy=rng.uniform(y0+2.2,y1-2.2)
+        if abs(xx-cx)<2.0:continue
+        g.cylinder("leaf2",xx,yy,.205,rng.uniform(.14,.36),.016,n=8)
+        g.cylinder("leaf",xx,yy,.06,.022,.140,n=6)
+        if j%5==0:g.ellipsoid("lacquer",xx+.08,yy,.245,.045,.045,.065,n=8,m=5)
     # Cross the entire pond, with both abutments on dry ground. Deck spans water.
-    span=y1-y0+2
-    def deck(t):return .30+1.3*math.sin(math.pi*t)
+    span=y1-y0+2.2
+    def deck(t):return .35+1.25*math.sin(math.pi*t)
     for j in range(57):
-        t=j/56;yy=y-span/2+t*span;zz=deck(t)
-        g.box("stone_trim",x,yy,zz-.18,3.2,span/56+.04,.18)
+        t=j/56;yy=cy-span/2+t*span;zz=deck(t)
+        g.box("stone_trim",cx,yy,zz-.18,3.2,span/56+.04,.18)
         if j%7==0:
-            for sign in (-1,1):g.box("stone_trim",x+sign*1.43,yy,zz,.20,.20,.76)
+            for sign in (-1,1):g.box("stone_trim",cx+sign*1.43,yy,zz,.20,.20,.76)
         if j in (0,14,28,42,56):
-            g.box("stone",x,yy,0,2.6,.65,zz-.18)
+            g.box("stone",cx,yy,.02,2.6,.65,zz-.20)
     for sign in (-1,1):
-        g.tube("stone_trim",[(x+sign*1.43,y-span/2+j*span/56,deck(j/56)+.76) for j in range(57)],.12)
+        g.tube("stone_trim",[(cx+sign*1.43,cy-span/2+j*span/56,deck(j/56)+.76) for j in range(57)],.12)
 # Walled garden beds and path junctions, outside the ceremonial court.
 for sign in (-1,1):
     for yy in (-122,-86,-50):
@@ -211,48 +236,98 @@ for sign in (-1,1):
     for yy in (-157,-121,-85,-49):
         g.box("road",sign*101,yy,.04,40,4,.05)
 g.finish("Ponds_bridges",zones["Garden"])
-# Tree collection instances, irregular canopies and branches, modest polygon budget.
+# R6: 6 Northern Vietnam tree silhouettes (banyan, tall muom/nhan, bamboo cluster, low garden shrub) placed via instancing (C).
 def tree(g,variant):
     r=random.Random(142+variant)
-    g.cylinder("timber",0,0,0,.21,4.4,.09,n=9)
-    for i in range(7):
-        a=i*math.tau/7;rad=r.uniform(1.2,2.0);x=rad*math.cos(a);y=rad*math.sin(a);z=r.uniform(4.2,5.9)
-        g.tube("timber",[(0,0,2.4),(x*.45,y*.45,3.9),(x,y,z)],.09)
-        # Irregular rounded crown, layered lobes.
-        R=r.uniform(1.6,2.1);n=10
-        v=[(x,y,z-R*.72)]
-        for lat in ( -.5,0,.5):
+    def crown(cx,cy,cz,R,vscale=1.0,lobes=4,kmat="leaf"):
+        n=9;v=[(cx,cy,cz-R*.68*vscale)]
+        for lat in (-.48,0,.48):
             for j in range(n):
-                a=j*math.tau/n;rr=R*math.sqrt(1-lat*lat)*r.uniform(.87,1.12)
-                v.append((x+rr*math.cos(a),y+rr*math.sin(a),z+lat*R))
-        v.append((x,y,z+R*.8))
+                a=j*math.tau/n;rr=R*math.sqrt(1-lat*lat)*r.uniform(.86,1.14)
+                v.append((cx+rr*math.cos(a),cy+rr*math.sin(a),cz+lat*R*vscale))
+        v.append((cx,cy,cz+R*.78*vscale))
         f=[(0,1+(j+1)%n,1+j) for j in range(n)]
-        f += [(1+k*n+j,1+k*n+(j+1)%n,1+(k+1)*n+(j+1)%n,1+(k+1)*n+j) for k in range(2) for j in range(n)]
-        f += [(1+2*n+j,1+2*n+(j+1)%n,len(v)-1) for j in range(n)]
-        g.poly("leaf" if i%2 else "leaf2",v,f)
-        for j in range(5):
-            aa=r.uniform(0,math.tau);rr=r.uniform(.35,1.25)
-            g.ellipsoid("leaf2" if j%3==0 else "leaf",x+rr*math.cos(aa),y+rr*math.sin(aa),z+r.uniform(-.7,.8),r.uniform(.48,.85),r.uniform(.45,.82),r.uniform(.45,.85),n=9,m=5)
-for i in range(145):
-    if i<48:
-        sign=-1 if i%2 else 1;x=sign*(70+rng.uniform(-2,2));y=-150+(i//2)*13
-    elif i<78:
-        sign=-1 if i%2 else 1;x=sign*rng.uniform(75,137);y=rng.choice([90,157])+rng.uniform(-3,3)
-    elif i<105:
-        x=rng.choice([-1,1])*rng.uniform(187,225);y=rng.uniform(-260,260)
+        f+=[(1+k*n+j,1+k*n+(j+1)%n,1+(k+1)*n+(j+1)%n,1+(k+1)*n+j) for k in range(2) for j in range(n)]
+        f+=[(1+2*n+j,1+2*n+(j+1)%n,len(v)-1) for j in range(n)]
+        g.poly(kmat,v,f)
+        for j in range(lobes):
+            aa=r.uniform(0,math.tau);rr=r.uniform(.32,1.15)
+            g.ellipsoid("leaf2" if j%2 else "leaf",cx+rr*math.cos(aa),cy+rr*math.sin(aa),cz+r.uniform(-.55,.65)*vscale,r.uniform(.46,.82),r.uniform(.45,.80),r.uniform(.40,.72)*vscale,n=8,m=4)
+    if variant in (0,1):
+        # Banyan / spreading great tree with buttress roots and layered flat canopy.
+        g.cylinder("timber",0,0,0,.34,3.8,.16,n=10)
+        for k in range(3):
+            a=k*math.tau/3+r.uniform(-.2,.2)
+            g.tube("timber",[(0,0,1.4),(.45*math.cos(a),.45*math.sin(a),.35),(.72*math.cos(a),.72*math.sin(a),0)],.11,n=6)
+        for i in range(7):
+            a=i*math.tau/7+r.uniform(-.15,.15);rad=r.uniform(2.2,3.6);x=rad*math.cos(a);y=rad*math.sin(a);z=r.uniform(3.9,5.4)
+            g.tube("timber",[(0,0,2.2),(x*.48,y*.48,3.6),(x,y,z)],.11,n=6)
+            crown(x,y,z,r.uniform(1.8,2.4),vscale=.72,lobes=4,kmat="leaf" if i%2 else "leaf2")
+    elif variant in (2,3):
+        # Tall rounded muom / nhan tree.
+        g.cylinder("timber",0,0,0,.22,5.0,.10,n=9)
+        for i in range(6):
+            a=i*math.tau/6+r.uniform(-.18,.18);rad=r.uniform(1.2,2.1);x=rad*math.cos(a);y=rad*math.sin(a);z=r.uniform(5.0,7.2)
+            g.tube("timber",[(0,0,2.8),(x*.45,y*.45,4.6),(x,y,z)],.09,n=6)
+            crown(x,y,z,r.uniform(1.6,2.1),vscale=1.0,lobes=4,kmat="leaf2" if i%2 else "leaf")
+    elif variant==4:
+        # Bamboo clump: 8 slender arching culms with drooping leaf tufts.
+        for k in range(8):
+            a=k*math.tau/8+r.uniform(-.25,.25);r0=r.uniform(.25,.55);r1=r.uniform(1.1,1.8);h=r.uniform(5.4,7.4)
+            bx,by=r0*math.cos(a),r0*math.sin(a);tx,ty=r1*math.cos(a),r1*math.sin(a)
+            mx,my=(bx+tx)*.48,(by+ty)*.48
+            g.tube("timber",[(bx,by,0),(mx,my,h*.52)],.042,n=6)
+            g.tube("leaf2",[(mx,my,h*.50),(tx*.85,ty*.85,h*.82),(tx,ty,h)],.028,n=5)
+            for t in (.65,.82,.98):
+                px=bx+(tx-bx)*t;py=by+(ty-by)*t;pz=h*t
+                g.ellipsoid("leaf" if k%2 else "leaf2",px+.22*math.cos(a),py+.22*math.sin(a),pz,.58,.30,.14,n=8,m=4)
     else:
-        sign=-1 if i%2 else 1;x=sign*rng.uniform(72,140);y=rng.choice([-200,-164,172,207])+rng.uniform(-3,3)
-    scale=rng.uniform(.75,1.30)
-    def clear_tree(xx,yy):
-        for b in plan["buildings"]+plan["corridors"]:
-            w=b["width"]*1.07;d=b["depth"]*1.10
-            if abs(b["rotation"])%180==90:w,d=d,w
-            if abs(xx-b["xy"][0])<w/2+4*scale and abs(yy-b["xy"][1])<d/2+4*scale:return False
-        if 150-4*scale<abs(xx)<165+4*scale or 220-4*scale<abs(yy)<235+4*scale:return False
-        if abs(xx)<7 or abs(abs(xx)-60)<4*scale and -160<yy<48:return False
-        return True
-    if not clear_tree(x,y):continue
-    v=i%4;ob=instance("Tree_%03d"%i,("tree",v),lambda g,v=v:tree(g,v),(x,y),rng.uniform(0,360),"Garden");ob.scale=(scale,)*3
+        # Low garden shrub / small courtyard tree.
+        for k in range(3):
+            a=k*math.tau/3+r.uniform(-.3,.3);rad=r.uniform(.55,1.05);h=r.uniform(1.6,2.5)
+            x,y=rad*math.cos(a),rad*math.sin(a)
+            g.tube("timber",[(0,0,0),(x*.5,y*.5,h*.55),(x,y,h)],.07,n=6)
+            crown(x,y,h+.4,r.uniform(1.1,1.6),vscale=.85,lobes=3,kmat="leaf2" if k%2 else "leaf")
+
+_tree_pts=[]
+for i in range(52):
+    sign=-1 if i%2 else 1;_tree_pts.append((sign*(70+rng.uniform(-2.5,2.5)),-148+(i//2)*12.5,2+(i//2)%2))
+for i in range(34):
+    sign=-1 if i%2 else 1;_tree_pts.append((sign*rng.uniform(74,142),rng.choice([86,158])+rng.uniform(-4,4),(0,1,4,5)[i%4]))
+for i in range(28):
+    _tree_pts.append((rng.uniform(-50,50),rng.uniform(172,204),(0,1,4,5,2,3)[i%6]))
+for i in range(56):
+    if i<32:x=rng.choice([-1,1])*rng.uniform(174,226);y=rng.uniform(-240,150)
+    else:sign=-1 if i%2 else 1;x=sign*rng.uniform(18,144);y=rng.choice([-244,-260,-292])+rng.uniform(-4,4)
+    _tree_pts.append((x,y,(0,4,5,1,2,3)[i%6]))
+for i in range(20):
+    sign=-1 if i%2 else 1;_tree_pts.append((sign*rng.uniform(72,140),rng.choice([-202,-166,174,208])+rng.uniform(-3,3),(0,2,4,5)[i%4]))
+
+def clear_tree(xx,yy,scale):
+    for b in plan["buildings"]+plan["corridors"]:
+        w=b["width"]*1.07;d=b["depth"]*1.10
+        if abs(b["rotation"])%180==90:w,d=d,w
+        if abs(xx-b["xy"][0])<w/2+3.4*scale and abs(yy-b["xy"][1])<d/2+3.4*scale:return False
+    for g_item in plan["gatehouses"]:
+        gw=g_item["width"];gd=max(g_item["depth"],g_item.get("wing_depth",g_item["depth"]))
+        if abs(g_item["rotation"])%180==90:gw,gd=gd,gw
+        if abs(xx-g_item["xy"][0])<gw/2+3.5*scale and abs(yy-g_item["xy"][1])<gd/2+3.5*scale:return False
+    for p_item in plan["ponds"]:
+        x0,y0,x1,y1=p_item["rect"]
+        if x0-2.8*scale<xx<x1+2.8*scale and y0-2.8*scale<yy<y1+2.8*scale:return False
+    for r_item in plan["roads"]+plan["courts"]:
+        x0,y0,x1,y1=r_item["rect"]
+        if x0-1.5*scale<xx<x1+1.5*scale and y0-1.5*scale<yy<y1+1.5*scale:return False
+    if (165-1.5*scale<abs(xx)<170+1.5*scale and -267<yy<132) or (-267.5-1.5*scale<yy<-260.5+1.5*scale and abs(xx)<170):return False
+    if 150-3.5*scale<abs(xx)<166+3.5*scale or 220-3.5*scale<abs(yy)<236+3.5*scale:return False
+    if abs(xx)<7 or (abs(abs(xx)-60)<3.5*scale and -152<yy<50):return False
+    if abs(xx)<62 and (abs(yy+150)<3.5*scale or abs(yy-48)<3.5*scale):return False
+    return True
+
+for i,(x,y,v) in enumerate(_tree_pts):
+    scale=rng.uniform(.78,1.25)
+    if not clear_tree(x,y,scale):continue
+    ob=instance("Tree_%03d"%i,("tree",v),lambda g,v=v:tree(g,v),(x,y),rng.uniform(0,360),"Garden");ob.scale=(scale,)*3
 # Ceremonial life: interpretive court costumes, grouped off the sacred axis.
 def person(g,cloth):
     g.ellipsoid("skin",0,0,1.56,.112,.095,.13)
@@ -313,9 +388,14 @@ for sign in (-1,1):
         censer(g,sign*11,y)
 g.finish("Ceremonial_flags_and_bronzes",zones["Ritual"])
 # Lights and three named cameras.
+# R6: daylight gradient sky (warm bright horizon to deeper zenith, no fog obscuring geometry).
 world=bpy.data.worlds.new("Daylight");s.world=world;world.use_nodes=True
-world.node_tree.nodes["Background"].inputs[0].default_value=(.40,.51,.66,1)
-world.node_tree.nodes["Background"].inputs[1].default_value=.40
+wnt=world.node_tree;wbg=wnt.nodes["Background"];wL=wnt.links.new
+wco=wnt.nodes.new("ShaderNodeTexCoord");wsep=wnt.nodes.new("ShaderNodeSeparateXYZ");wrmp=wnt.nodes.new("ShaderNodeValToRGB")
+wel=wrmp.color_ramp.elements;wel[0].position=0.0;wel[0].color=(.74,.79,.84,1);wel[1].position=.65;wel[1].color=(.24,.40,.64,1)
+wmid=wel.new(.18);wmid.color=(.44,.58,.76,1)
+wL(wco.outputs["Generated"],wsep.inputs["Vector"]);wL(wsep.outputs["Z"],wrmp.inputs["Fac"])
+wL(wrmp.outputs["Color"],wbg.inputs["Color"]);wbg.inputs["Strength"].default_value=.55
 def sun(name,vec,energy,color,angle):
     d=bpy.data.lights.new(name,"SUN");d.energy=energy;d.color=color;d.angle=math.radians(angle)
     o=bpy.data.objects.new(name,d);zones["Lighting and cameras"].objects.link(o);o.rotation_euler=Vector(vec).to_track_quat("-Z","Y").to_euler()

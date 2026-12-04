@@ -53,7 +53,7 @@ Gate: hero shot cận Kính Thiên/Đoan Môn, review từng cấu kiện, khôn
 ## R6 — Environment & cinematic (P2)
 Cảnh quan Bắc Bộ: cây có tán đa dạng, vườn, hồ và bờ nước thực sự có chiều sâu, đường và cụm dân cư có bố cục hữu cơ, không rải nhà đều tăm tắp. Dùng instancing, seed reproducible, loại trừ mặt bằng kiến trúc; tránh chi tiết ngoài khung camera không cần thiết. Nghi trượng/nhân vật có tỉ lệ và phục trang đối chiếu; placeholder cũ được thay theo khả năng.
 Camera ground/axis/overview có composition rõ; atmospheric perspective tinh tế nếu phù hợp, tránh fog che lỗi. 1080p ưu tiên, 4K (3840x2160) chỉ sau khi benchmark đủ RAM/VRAM và qua gate mỹ thuật. Render tuần tự; lưu bản kết quả duy nhất.
-Gate: 3 camera render thực, so sánh trước/sau, report runtime/memory, reopen blend, không mất dữ liệu.
+Gate: 3 camera render thực, so sánh trước/sau, report runtime/memory, reopen blend, không mất dữ liệu. **(Cập nhật 2026-12-05 — R6 đã hoàn thành ở mức C: 6 dáng cây Bắc Bộ với 137 instance, 2 hồ bờ kè giật cấp có chiều sâu/bậc nước/đá/lau/sen, 28 nhà ngoại thành bất đối xứng + 4 đường xóm, bầu trời gradient ban ngày và 3 camera 1920×1080; giữ nguyên 90 nhân vật nghi trượng hiện tại.)**
 
 ## R7 — Release & kiểm định (P2)
 Unit tests master plan; geometry QA (degenerate, duplicate, normals, AABB/BVH, sampled ray), asset attribution, camera framing, file integrity và clean rebuild. Full-scene BVH phân vùng + whitelist kết cấu lắp ghép; không coi mọi overlap đều là lỗi. Review mỹ thuật độc lập và historical review. Release metadata ghi seed, phiên bản Blender, hashes, file output, giới hạn lịch sử và lỗi còn lại. Tài liệu xuất glTF/LOD cho game chỉ khi scene heritage ổn định.

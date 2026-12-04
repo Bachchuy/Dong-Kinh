@@ -51,4 +51,7 @@ need=("timber","darkwood","lacquer","stone","stone_trim","gold","gold_rib","gree
 missing=[n for n in need if not bpy.data.materials[n].get("pbr_profile")]
 assert not missing,missing
 assert bpy.data.materials["bronze"].node_tree.nodes["Principled BSDF"].inputs["Metallic"].default_value>=.8
+# R6: diverse Northern tree prototypes (>=6) and instanced foliage count.
+assert sum(c.name.startswith("Prototype_Tree_") for c in bpy.data.collections)>=6
+assert sum(o.name.startswith("Tree_") for o in s.objects)>=100
 print("VERIFIED corner and vault rays:",checks,"courtier instances: 90","degenerate faces:",deg)
