@@ -78,7 +78,9 @@ for r in ([-165,-235,165,-224],[-165,224,165,235],[-165,-224,-154,224],[154,-224
 for r in ([-6,-249,6,-216],[-5,216,5,249],[-177,-5,-146,5],[146,-5,177,5]):rect(g,"axis",r,.15,.17)
 # Ritual approach: inset stone strips, raised threshold and low processional borders.
 for sign in (-1,1):
-    g.box("stone_trim",sign*3.60,-83,.119,.23,134,.08)
+    g.box("stone_trim",sign*3.52,-79.75,.119,.23,127.5,.08)
+    # Ngu dao lane dividers (B, Le Trung hung survey): 3.8 m centre lane + two 1.5 m side lanes, Doan Mon north face to the dragon stair foot.
+    g.box("stone_trim",sign*1.9,-75.1,.112,.12,136.6,.03)
     g.box("stone_trim",sign*50,-83,.125,.22,125,.08)
     for yy in (-125,-98,-71,-44,-18):
         g.box("stone_trim",sign*23,yy,.095,37,.23,.045)

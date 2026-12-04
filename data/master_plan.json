@@ -40,7 +40,7 @@
   "precinct": {
     "rect": [
       -60,
-      -160,
+      -150,
       60,
       48
     ],
@@ -1424,7 +1424,7 @@
       "id": "dan_tri",
       "rect": [
         -52,
-        -146,
+        -143.5,
         52,
         -13
       ],
@@ -1454,9 +1454,9 @@
   "roads": [
     {
       "rect": [
-        -3.45,
+        -3.4,
         -219,
-        3.45,
+        3.4,
         201
       ],
       "surface": "axis"
@@ -1591,7 +1591,7 @@
       "id": "doan_mon",
       "xy": [
         0,
-        -160
+        -150
       ],
       "width": 47,
       "depth": 13,
@@ -1671,7 +1671,7 @@
       "id": "west_precinct_gate",
       "xy": [
         -60,
-        -56
+        -51
       ],
       "width": 8,
       "depth": 5,
@@ -1684,7 +1684,7 @@
       "id": "east_precinct_gate",
       "xy": [
         60,
-        -56
+        -51
       ],
       "width": 8,
       "depth": 5,
@@ -1740,5 +1740,5 @@
       "lens": 34
     }
   ],
-  "revision": "R5-C1: Doan Mon U-plan 47x13 with 26.5 m wings, measured arch sizes, precinct gap 47, south road shifted"
+  "revision": "R5-M1: Ngu dao 136.7 m (Doan Mon/precinct south moved to y=-150), axis 6.8 m with 3 lanes"
 }

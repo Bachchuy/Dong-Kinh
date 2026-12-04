@@ -21,4 +21,9 @@ assert s.objects["kinh_thien"].location.x==s.objects["doan_mon"].location.x==0
 assert all(x in s.objects for x in ("overview","imperial_axis","ground_view"))
 assert all((p/(x+".png")).stat().st_size>10000 for x in ("overview","imperial_axis","ground_view"))
 assert all(x in s.objects and s.objects[x].instance_collection for x in ("kinh_thien_dragon_left","kinh_thien_dragon_right","kinh_thien_longvan_left","kinh_thien_longvan_right"))
+dm=next(g for g in plan["gatehouses"] if g["id"]=="doan_mon")
+ngu_dao=s.objects["kinh_thien_dragon_left"].location.y-(dm["xy"][1]+dm["depth"]/2)
+assert abs(ngu_dao-136.7)<0.3,ngu_dao
+axis=next(r for r in plan["roads"] if r["surface"]=="axis")
+assert abs((axis["rect"][2]-axis["rect"][0])-6.8)<1e-6,axis
 print("VERIFIED: scene reopen, "+str(len(items))+" building/gallery footprints, zero pairwise roof-bound overlaps, eight gates, axial center and three renders")

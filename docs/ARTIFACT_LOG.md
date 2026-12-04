@@ -170,3 +170,13 @@ Chạy `python build.py --diagnose --no-crops` sau khi chỉnh Đoan Môn sang m
 - Các prototype cổng khác giữ nguyên số faces (`inner_gate = 4.347`, `north_city_gate = 4.449`, `south_city_gate = 10.936`, `west_precinct_gate = 3.735`).
 - Tổng toàn scene: `same_facing = 286` (từ `287`), `opposite_facing = 2.258` (từ `2.243`), `near_coplanar = 13.315` (từ `13.388`).
 
+## 11. Sau R5-M1 (2026-12-05)
+
+Chạy `python build.py --diagnose --no-crops` sau khi dời Đoan Môn và tường Cấm thành phía nam lên `y = -150` (Ngự đạo `136,77 m`) và chia Ngự đạo `6,8 m` thành 3 làn (`3,8 m` + hai bên `1,5 m`):
+
+- Tổng thời gian quét coplanar (`36` nhóm): `49,989 s`.
+- `degenerate_faces`: **`0`**.
+- Nhóm `world`: `118.280` faces, `same_facing = 150` (giảm từ `153`), `opposite_facing = 640`, `near_coplanar = 9.216`.
+- `Prototype_doan_mon` (`24.052` faces, `same_facing = 28`) và các cổng khác giữ nguyên số faces.
+- Tổng toàn scene: `same_facing = 284` (từ `286`), `opposite_facing = 2.267` (từ `2.258`), `near_coplanar = 13.166` (từ `13.315`).
+
