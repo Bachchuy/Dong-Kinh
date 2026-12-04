@@ -6,6 +6,9 @@ pj=Path(sys.argv[sys.argv.index("--")+1])
 payload=json.loads(pj.read_text(encoding="utf8"))
 sys.path.insert(0,str(Path(__file__).parent))
 from imperial_architecture import Geometry, PalaceBuilder, GateBuilder, WallBuilder, DoanMonBuilder
+import dragon_sculpt as ds
+rp=ds.load_profile();V=ds.val
+stair={"steps":V(rp["stair"]["steps"]),"run":V(rp["stair"]["run_total"]),"center":V(rp["stair"]["center_lane_clear"]),"side":V(rp["stair"]["side_lane_clear"]),"dragon_t":V(rp["dragon_rail"]["thickness"]),"longvan_t":V(rp["long_van_rail"]["thickness"])}
 plan=json.loads(Path(payload["plan"]).read_text(encoding="utf8"))
 out=Path(payload["out_dir"]);out.mkdir(parents=True,exist_ok=True)
 bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -100,7 +103,19 @@ for b in plan["buildings"]:
     k=tuple(b[n] for n in ("width","depth","bays","roof","base","height","tiers"))
     royal=b["id"]=="kinh_thien"
     key=("hall",k,royal)
-    instance(b["id"],key,lambda g,b=b,royal=royal:PalaceBuilder(g).build(b["width"],b["depth"],b["bays"],b["roof"],b["base"],b["height"],b["tiers"],royal=royal,depth_bays=5 if royal else 3),b["xy"],b["rotation"],b["zone"].capitalize())
+    instance(b["id"],key,lambda g,b=b,royal=royal:PalaceBuilder(g).build(b["width"],b["depth"],b["bays"],b["roof"],b["base"],b["height"],b["tiers"],royal=royal,depth_bays=5 if royal else 3,stair=stair if royal else None),b["xy"],b["rotation"],b["zone"].capitalize())
+# Kinh Thien hero stair rails (R2 prototypes): dragon rails between lanes, long-van rails outside.
+kt=next(b for b in plan["buildings"] if b["id"]=="kinh_thien")
+assert kt["rotation"]==0 and abs(kt["base"]-V(rp["stair"]["platform_height"]))<1e-6,(kt["rotation"],kt["base"])
+dcol=bpy.data.collections.new("Prototype_DragonRail");lcol=bpy.data.collections.new("Prototype_LongVanRail")
+dragon_stats=ds.build_all(dcol,mats,rp)
+for ob in list(dcol.objects):
+    if ob.name.startswith("LongVan"):dcol.objects.unlink(ob);lcol.objects.link(ob)
+run=stair["run"];cl=stair["center"];dt=stair["dragon_t"];sl=stair["side"];lt=stair["longvan_t"];lv=V(rp["long_van_rail"]["base_length"])
+kx=kt["xy"][0];fy=kt["xy"][1]-kt["depth"]/2-run;dx=cl/2+dt/2;lx=cl/2+dt+sl+lt/2
+for name,col,x,y,mirror in (("kinh_thien_dragon_left",dcol,kx-dx,fy,False),("kinh_thien_dragon_right",dcol,kx+dx,fy,True),("kinh_thien_longvan_left",lcol,kx-lx,fy+run-lv,False),("kinh_thien_longvan_right",lcol,kx+lx,fy+run-lv,True)):
+    ob=bpy.data.objects.new(name,None);zones["Ceremonial"].objects.link(ob)
+    ob.instance_type="COLLECTION";ob.instance_collection=col;ob.location=(x,y,0);ob.scale=(-1 if mirror else 1,1,1)
 for b in plan["corridors"]:
     key=("corridor",b["width"],b["depth"],b["bays"])
     instance(b["id"],key,lambda g,b=b:PalaceBuilder(g).build(b["width"],b["depth"],b["bays"],b["roof"],.26,3.0,open_gallery=True),b["xy"],b["rotation"],"Corridors")
@@ -254,7 +269,7 @@ for screen in bpy.data.screens:
 bpy.context.preferences.filepaths.save_version=0
 bpy.ops.file.pack_all()
 bpy.ops.wm.save_as_mainfile(filepath=str(out/"thang_long_imperial_citadel.blend"))
-stats={"buildings":len(plan["buildings"]),"corridors":len(plan["corridors"]),"gates":len(plan["gatehouses"]),"unique_prototypes":len(cache),"instances":sum(o.instance_type=="COLLECTION" for o in s.objects),"mesh_faces":sum(len(m.polygons) for m in bpy.data.meshes),"cameras":list(cams),"renders":[]}
+stats={"buildings":len(plan["buildings"]),"corridors":len(plan["corridors"]),"gates":len(plan["gatehouses"]),"unique_prototypes":len(cache),"instances":sum(o.instance_type=="COLLECTION" for o in s.objects),"mesh_faces":sum(len(m.polygons) for m in bpy.data.meshes),"cameras":list(cams),"renders":[],"dragon":{k:dragon_stats[k] for k in ("dragon_tris","bends","dragon_length","long_van_tris")}}
 if payload.get("render",True):
     for name,camera in cams.items():
         s.camera=camera;s.render.filepath=str(out/(name+".png"));bpy.ops.render.render(write_still=True);stats["renders"].append(name)

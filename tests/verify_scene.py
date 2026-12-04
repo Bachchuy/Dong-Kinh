@@ -20,4 +20,5 @@ assert all(b["id"] in s.objects for b in items+plan["gatehouses"])
 assert s.objects["kinh_thien"].location.x==s.objects["doan_mon"].location.x==0
 assert all(x in s.objects for x in ("overview","imperial_axis","ground_view"))
 assert all((p/(x+".png")).stat().st_size>10000 for x in ("overview","imperial_axis","ground_view"))
+assert all(x in s.objects and s.objects[x].instance_collection for x in ("kinh_thien_dragon_left","kinh_thien_dragon_right","kinh_thien_longvan_left","kinh_thien_longvan_right"))
 print("VERIFIED: scene reopen, "+str(len(items))+" building/gallery footprints, zero pairwise roof-bound overlaps, eight gates, axial center and three renders")

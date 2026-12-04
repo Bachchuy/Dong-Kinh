@@ -24,3 +24,14 @@ Phần trên là bản ghi gốc, giữ nguyên làm tài liệu lưu trữ (kh�
 - Kết quả build mới (`python build.py --width 1600 --height 900`, `26,1 s`, exit 0): `75` buildings, `4` corridors, `8` gates, `33` unique_prototypes, `298` instances, `508.060` source mesh_faces, `3` renders (`overview`, `imperial_axis`, `ground_view`).
 - Kiểm định (`python build.py --verify-only`): đạt (`79` building/gallery footprints không chồng chéo, `58` ray checks góc tường và 5 vòm Đoan Môn đạt, `90` courtier instances, `0` degenerate faces).
 - Chẩn đoán (`python build.py --diagnose`): `same_facing` giảm từ `738` xuống `253`; `depth_resolution` ước lượng ở `overview` tại Kính Thiên giảm từ `0,1110 m` xuống `0,007768 m`. Chi tiết xem `docs/ARTIFACT_LOG.md`.
+
+## R5-P5 (2026-12-05)
+- Thay đổi:
+  - Đổi `base` của `kinh_thien` trong `data/master_plan.json` từ `3,1 m` xuống `2,7 m` (theo số đo VASS S10, chứng cứ A, khớp `dragon_profile.stair.platform_height`).
+  - Thay phần thềm trước và rồng ống đơn giản hóa trong `PalaceBuilder.build` (`blender/imperial_architecture.py`) bằng thềm 3 lối, 11 bậc, rộng tổng `13,6 m`, dài `5,08 m` (bỏ nẹp bậc rời); chỉnh khe lan can trước sang `±(stair_half + 0,4)` để khớp thềm mới.
+  - Tích hợp 2 prototype từ `dragon_sculpt.py` (`Prototype_DragonRail` `73.140` tris, `bends = 7`, `dragon_length = 5,2000 m`; `Prototype_LongVanRail` `13.036` tris) vào `blender/thang_long_scene.py` với 4 instance (`kinh_thien_dragon_left/right`, `kinh_thien_longvan_left/right`, phía phải mirror `scale.x = -1`). Lưu ý `unique_prototypes` vẫn báo `33` (`len(cache)`); hai prototype rồng/long vân nằm ngoài `cache`.
+  - Bổ sung kiểm tra 4 instance thành rồng/long vân trong `tests/verify_scene.py`.
+- Kết quả build (`python build.py --width 1600 --height 900`, `35,26 s`, exit 0): `75` buildings, `4` corridors, `8` gates, `33` `unique_prototypes` (trong `cache`, cộng thêm `2` prototype rồng/long vân), `302` instances, `545.268` source `mesh_faces`, `3` renders (`overview`, `imperial_axis`, `ground_view`).
+- Kiểm định (`python build.py --verify-only` và `tests.test_diag_math` + `tests.test_dragon_profile`): đạt (`79` footprints không chồng chéo, `58` ray checks, `90` courtier, `4` instance rồng/long vân, `0` degenerate faces; `13/13` unit tests OK).
+- Chẩn đoán (`python build.py --diagnose --no-crops`): `36` nhóm quét (`93,158 s`), `0` degenerate faces; `Prototype_kinh_thien` giữ nguyên `same_facing = 68` (giảm còn `128.436` faces); toàn scene `same_facing = 498` (tăng từ `253` do thêm `242` cặp chồng nội bộ trong `Prototype_DragonRail` và `3` trong `Prototype_LongVanRail`). Chi tiết xem `docs/ARTIFACT_LOG.md`.
+- Hạn chế còn lại: chỗ nối gáy với cổ rồng và nét chạm vẫn là bản xấp xỉ (người dùng đánh giá ở vòng R2 là chưa giống lắm); bố cục long vân và độ cao dải trên bậc là giả định C. Phần tinh chỉnh điêu khắc và bake/LOD chuyển sang R3.

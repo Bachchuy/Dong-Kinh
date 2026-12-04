@@ -109,3 +109,15 @@ Các sửa đổi tối thiểu đã áp dụng và kiểm chứng qua `python b
 - **Viewport tối & vệt trên viewport:** vẫn chưa tái hiện được trong môi trường headless (`-b`); cần ảnh chụp viewport thật (tắt overlay, chế độ Solid/Material) từ người dùng.
 - **Mặt đáy bị che khuất & `near_coplanar` mạch tường:** mặt đáy ở `z = 0` (nhóm `world`) và đáy lan can trên đỉnh Đoan Môn không nhìn thấy; `near_coplanar` của mạch gạch tường (`WallBuilder`) và đường/sân giữ nguyên theo thiết kế hiện tại.
 
+## 5. Chẩn đoán sau R5-P5 (2026-12-05)
+
+Chạy `python build.py --diagnose --no-crops` sau khi tích hợp thềm VASS (13,6 m, 11 bậc, nền 2,7 m) và 2 prototype rồng / long vân:
+
+- Tổng thời gian quét coplanar (`36` nhóm): `93,158 s`.
+- `degenerate_faces`: **`0`**.
+- `Prototype_kinh_thien`: `128.436` faces, `same_facing = 68` (không tăng so với R4-B), `opposite_facing = 309`, `near_coplanar = 995`.
+- `Prototype_DragonRail`: `38.388` faces, `same_facing = 242`, `opposite_facing = 50`, `near_coplanar = 2.561` (`stone_trim | stone_trim`, `min Δd = 0,002001 m`, `same_facing` AABB upper bound `0,395 m²`).
+- `Prototype_LongVanRail`: `6.870` faces, `same_facing = 3`, `opposite_facing = 16`, `near_coplanar = 15` (`min Δd = 0,002031 m`).
+- Tổng toàn scene: `same_facing = 498` (R4-B là `253`; phần tăng `245` đến hoàn toàn từ hai prototype R2), `opposite_facing = 2.216`, `near_coplanar = 14.507`, `min_near_coplanar_delta_d_m = 0,002001 m`.
+- Các nhóm kiến trúc khác (`Prototype_doan_mon` `28`, `Prototype_south_city_gate` `4`, `world` `153`) giữ nguyên như R4-B.
+

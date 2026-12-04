@@ -97,42 +97,20 @@ class RoofBuilder:
 
 class PalaceBuilder:
     def __init__(self,g):self.g=g
-    def build(self,w,d,bays,roof,base,h,tiers=1,open_gallery=False,royal=False,depth_bays=None):
+    def build(self,w,d,bays,roof,base,h,tiers=1,open_gallery=False,royal=False,depth_bays=None,stair=None):
         g=self.g; b=base; span=w*.83; dep=d*.75; r=max(.13,min(.52,h*.055))
         g.box("stone",0,0,0,w,d,b,top=.97);g.box("stone_trim",0,0,b-.14,w*1.015,d*1.015,.145)
         if not open_gallery:
             if royal:
-                # Three distinct stair flights, twelve treads, stone dragon balustrades.
-                for cx,ww in ((-w*.166,w*.145),(0,w*.16),(w*.166,w*.145)):
-                    for i in range(12):
-                        hh=b*(i+1)/12; yy=-d/2-(12-i)*.48
-                        g.box("stone",cx,yy,0,ww,.51,hh)
-                        g.box("stone_trim",cx,yy-.025,hh-.065,ww+.05,.50,.075)
-                for xx in (-w*.25,-w*.083,w*.083,w*.25):
-                    # Sculptural rail approximates the dragon silhouette, not a scan.
-                    pts=[(xx,-d/2-6.0,.52),(xx,-d/2-5.1,.70),(xx,-d/2-4.1,1.20),(xx,-d/2-3.1,1.82),(xx,-d/2-1.7,2.62),(xx,-d/2,b+.55)]
-                    # Interpretive stone dragon: curved body, relief scales, head and horns.
-                    y0=-d/2-6.02
-                    path=[(xx+.11*math.sin(t*math.tau*2),y0+6.02*t,.53+(b+.02)*t+.12*math.sin(t*math.pi)) for t in [j/36 for j in range(37)]]
-                    g.tube("stone_trim",path,.29,n=12)
-                    for j in range(2,35,2):
-                        x1,y1,z1=path[j]
-                        g.ellipsoid("stone",x1,y1,z1+.23,.12,.14,.13,n=8,m=5)
-                        for side in (-1,1):
-                            g.tube("stone",[(x1+side*.22,y1-.10,z1+.04),(x1+side*.28,y1,z1+.10),(x1+side*.22,y1+.10,z1+.04)],.026,n=5)
-                    g.ellipsoid("stone_trim",xx,y0-.04,.57,.34,.43,.32)
-                    g.ellipsoid("stone_trim",xx,y0-.34,.48,.30,.30,.17)
-                    g.tube("stone",[(xx-.24,y0-.48,.44),(xx,y0-.59,.42),(xx+.24,y0-.48,.44)],.029,n=6)
-                    for sign in (-1,1):
-                        g.ellipsoid("stone",xx+sign*.26,y0-.16,.66,.075,.085,.065,n=8,m=6)
-                        g.tube("stone_trim",[(xx+sign*.20,y0+.05,.77),(xx+sign*.28,y0+.18,.98),(xx+sign*.22,y0+.34,1.04)],.07,n=8)
-                        g.tube("stone_trim",[(xx+sign*.24,y0-.32,.49),(xx+sign*.43,y0-.46,.52),(xx+sign*.52,y0-.31,.62)],.047,n=6)
-                        for t in (.27,.68):
-                            u,v,q=path[int(t*36)]
-                            g.tube("stone_trim",[(u,v,q),(u+sign*.32,v-.20,q-.15),(u+sign*.39,v-.43,q-.18)],.09,n=8)
-                    for i in range(5):
-                        yy=-d/2-5.7+i*1.12;hh=.34+i*b/5
-                        g.box("stone",xx,yy,0,.56,1.15,hh)
+                # VASS (S10) front stair: 3 lanes, 11 steps; rails are separate dragon_sculpt prototypes placed by the scene.
+                st=stair or {}
+                n=int(st.get("steps",11));run=st.get("run",5.08);cl=st.get("center",4.3);sl=st.get("side",3.85);dt=st.get("dragon_t",.44);lt=st.get("longvan_t",.36)
+                rise=b/n;tread=run/n;ov=.02;y0=-d/2-run
+                for a0,a1 in ((-cl/2,cl/2),(cl/2+dt,cl/2+dt+sl),(-(cl/2+dt+sl),-(cl/2+dt))):
+                    for k in range(1,n+1):
+                        ya=y0+(k-1)*tread;yb=y0+k*tread+(ov if k==n else 0)
+                        g.box("stone",(a0+a1)/2,(ya+yb)/2,0,a1-a0+2*ov,yb-ya,k*rise)
+                stair_half=cl/2+dt+sl+lt
 
                 # Tiered plinth courses and panels; terrace rails have actual posts and infill.
                 for z in (.28,b*.48,b-.20):
@@ -149,7 +127,7 @@ class PalaceBuilder:
                             g.box("stone_trim",x,y,b+.68,L/n if along else .32,.32 if along else L/n,.14)
                 for sx in (-1,1):
                     rail(sx*w*.47,-d*.46,sx*w*.47,d*.46)
-                    rail(sx*w*.47,-d*.46,sx*w*.26,-d*.46)
+                    rail(sx*w*.47,-d*.46,sx*(stair_half+.4),-d*.46)
                 rail(-w*.47,d*.46,w*.47,d*.46)
             else:
                 for i in range(4):
